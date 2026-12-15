@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You ❤️</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #2b0a1a, #0d0509 75%);
+      color: #fff;
+      overflow-x: hidden;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 140, 175, 0.25);
+      border-radius: 24px;
+      padding: 32px 24px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      position: relative;
+      z-index: 2;
+    }
+    .heart-badge {
+      font-size: 52px;
+      animation: beat 1.3s infinite ease-in-out;
+      margin-bottom: 14px;
+      display: inline-block;
+    }
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+    h1 {
+      font-size: 26px;
+      margin-bottom: 12px;
+      color: #ff9ebb;
+    }
+    p.msg {
+      font-size: 16px;
+      line-height: 1.75;
+      color: #f6e7ee;
+      margin-bottom: 24px;
+    }
+    button.btn {
+      background: linear-gradient(135deg, #ff4d7d, #ff85a8);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 28px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(255, 77, 125, 0.4);
+      transition: transform 0.15s ease;
+    }
+    button.btn:active { transform: scale(0.96); }
+    .surprise {
+      display: none;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 158, 187, 0.25);
+      font-size: 17px;
+      line-height: 1.8;
+      color: #ffd6e3;
+    }
+    .floating {
+      position: fixed;
+      top: -40px;
+      font-size: 22px;
+      pointer-events: none;
+      z-index: 1;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="heart-badge">❤️</div>
+    <h1>ကိုယ့်ရဲ့ အချစ်ဆုံးအတွက်</h1>
+    <p class="msg">
+      ဒီစာမျက်နှာလေးကို ကိုယ်တိုင် ဖန်တီးထားတာပါ။
+      ကိုယ့်ဘဝထဲ ဝင်လာပေးတဲ့အတွက် အမြဲတမ်း ကျေးဇူးတင်ပြီး ချစ်နေမှာပါ။
+    </p>
+    <button class="btn" onclick="openSurprise()">Surprise ကြည့်မယ် ✨</button>
+    <div class="surprise" id="surpriseBox">
+      အမြဲတမ်း ပျော်ရွှင်နေပါစေ၊ ကိုယ်က ဘေးနားမှာ အမြဲရှိနေပါမယ်။ 💖
+    </div>
+  </div>
+
+  <script>
+    function openSurprise() {
+      document.getElementById("surpriseBox").style.display = "block";
+      for (let i = 0; i < 24; i++) {
+        setTimeout(() => {
+          const el = document.createElement("div");
+          el.className = "floating";
+          el.textContent = ["❤️", "💖", "✨", "🌹"][i % 4];
+          el.style.left = Math.random() * 100 + "vw";
+          el.style.animationDuration = (2.5 + Math.random() * 2.5) + "s";
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 5000);
+        }, i * 90);
+      }
+    }
+  </script>
+</body>
+</html>
