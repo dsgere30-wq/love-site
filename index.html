@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ya min Htet</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+      padding: 36px 16px 56px; font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #ffe6f0 0%, #ffd1e6 45%, #f9b8d6 100%);
+      color: #3d1c2e; overflow-x: hidden; position: relative;
+    }
+    .floating-emojis, .cry-burst-layer {
+      position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0;
+    }
+    .cry-burst-layer { z-index: 20; }
+    .float-item, .cry-emoji { position: absolute; bottom: -45px; will-change: transform, opacity; }
+    .float-item { font-size: 22px; opacity: 0.78; animation: floatUp linear infinite; }
+    .cry-emoji { animation: cryFloat linear forwards; }
+    @keyframes floatUp {
+      0% { transform: translateY(0) translateX(0) rotate(0deg) scale(0.9); opacity: 0; }
+      15% { opacity: 0.85; }
+      50% { transform: translateY(-50vh) translateX(14px) rotate(12deg) scale(1.05); opacity: 0.85; }
+      85% { opacity: 0.75; }
+      100% { transform: translateY(-112vh) translateX(-12px) rotate(-10deg) scale(0.95); opacity: 0; }
+    }
+    @keyframes cryFloat {
+      0% { transform: translateY(0) scale(0.85); opacity: 0; }
+      15% { opacity: 0.95; }
+      55% { transform: translateY(-55vh) translateX(-14px) scale(1.1); opacity: 0.95; }
+      100% { transform: translateY(-115vh) translateX(14px) scale(0.95); opacity: 0; }
+    }
+    .scene {
+      position: relative; z-index: 2; width: 100%; max-width: 420px;
+      display: flex; flex-direction: column; align-items: center; gap: 16px;
+    }
+    .top-badge {
+      background: rgba(255, 255, 255, 0.85); padding: 8px 18px; border-radius: 999px;
+      font-size: 14px; font-weight: 600; color: #9e2a5b;
+      box-shadow: 0 8px 24px rgba(190, 49, 107, 0.14);
+    }
+    .envelope-wrapper {
+      position: relative; width: 310px; height: 205px; cursor: pointer;
+      user-select: none; margin-top: 24px; transition: transform 0.25s ease;
+    }
+    .envelope-wrapper:hover { transform: translateY(-3px); }
+    .envelope {
+      position: relative; width: 100%; height: 100%;
+      background: linear-gradient(145deg, #ff7aa8, #f25287); border-radius: 14px;
+      box-shadow: 0 18px 36px rgba(176, 36, 87, 0.28);
+    }
+    .envelope-back { position: absolute; inset: 0; background: #d93b72; border-radius: 14px; z-index: 1; }
+    .letter {
+      position: absolute; left: 10px; right: 10px; bottom: 8px; height: 175px;
+      background: #fffdfb; border-radius: 12px; padding: 16px 14px; text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14); z-index: 2;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), height 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    }
+    .envelope-wrapper.open .letter { transform: translateY(-108px); height: 268px; z-index: 4; }
+    .letter-name { font-size: 19px; font-weight: 700; color: #c92a65; }
+    .letter-tag {
+      font-size: 14px; font-weight: 600; color: #7a2848;
+      background: #ffe8f1; padding: 3px 12px; border-radius: 999px;
+    }
+    .letter-msg { font-size: 13px; line-height: 1.62; color: #4a2334; margin-top: 2px; }
+    .envelope-front { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: 14px; overflow: hidden; }
+    .envelope-front::before {
+      content: ""; position: absolute; bottom: 0; left: 0; width: 0; height: 0;
+      border-left: 155px solid #ff6b9d; border-top: 105px solid transparent; border-bottom: 100px solid transparent;
+    }
+    .envelope-front::after {
+      content: ""; position: absolute; bottom: 0; right: 0; width: 0; height: 0;
+      border-right: 155px solid #f7598e; border-top: 105px solid transparent; border-bottom: 100px solid transparent;
+    }
+    .envelope-bottom {
+      position: absolute; bottom: 0; left: 0; width: 0; height: 0;
+      border-left: 155px solid transparent; border-right: 155px solid transparent;
+      border-bottom: 112px solid #ff85b0; z-index: 3; pointer-events: none; border-radius: 0 0 14px 14px;
+    }
+    .flap {
+      position: absolute; top: 0; left: 0; width: 0; height: 0;
+      border-left: 155px solid transparent; border-right: 155px solid transparent;
+      border-top: 118px solid #ff94ba; transform-origin: top center;
+      transition: transform 0.6s ease, z-index 0.6s ease; z-index: 5; pointer-events: none;
+    }
+    .envelope-wrapper.open .flap { transform: rotateX(180deg); z-index: 1; }
+    .seal {
+      position: absolute; top: 86px; left: 50%; transform: translateX(-50%);
+      background: #fff; color: #d6336c; font-weight: 700; font-size: 14px;
+      padding: 6px 14px; border-radius: 999px; box-shadow: 0 6px 16px rgba(160, 25, 75, 0.25);
+      z-index: 6; transition: opacity 0.35s ease, transform 0.35s ease; white-space: nowrap;
+    }
+    .envelope-wrapper.open .seal { opacity: 0; transform: translateX(-50%) scale(0.8); pointer-events: none; }
+    .hint { margin-top: 46px; font-size: 14px; color: #7d2549; font-weight: 500; text-align: center; }
+    .envelope-wrapper.open + .hint { margin-top: 112px; }
+    .btn-main, .btn-loyal {
+      border: none; background: linear-gradient(135deg, #ff5c93, #d6336c); color: #fff;
+      font-size: 14px; font-weight: 600; padding: 10px 20px; border-radius: 999px;
+      cursor: pointer; box-shadow: 0 8px 20px rgba(214, 51, 108, 0.25);
+    }
+
+    /* စာအုပ်ပုံစံ စာရွက်လှန် Box */
+    .book-wrapper {
+      display: none; width: 100%; perspective: 1200px;
+    }
+    .book-wrapper.show { display: block; }
+    .book-cover-frame {
+      background: linear-gradient(145deg, #f48fb1, #e05688);
+      padding: 8px; border-radius: 22px;
+      box-shadow: 0 16px 34px rgba(176, 36, 87, 0.24);
+      position: relative;
+    }
+    .book-spine-line {
+      position: absolute; left: 18px; top: 10px; bottom: 10px; width: 4px;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+    }
+    .pages-box {
+      width: 100%; background: linear-gradient(to right, #fff5f8 0%, #fffdfd 8%, #fffdfd 100%);
+      border-radius: 16px; padding: 18px 16px 18px 24px; text-align: center;
+      box-shadow: inset 6px 0 12px rgba(190, 49, 107, 0.08);
+      display: flex; flex-direction: column; gap: 12px;
+      transform-origin: left center;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+    }
+    .pages-box.flip-next {
+      transform: rotateY(-26deg) translateX(-6px);
+      opacity: 0.45;
+    }
+    .pages-box.flip-prev {
+      transform: rotateY(26deg) translateX(6px);
+      opacity: 0.45;
+    }
+    .page-counter { font-size: 12px; font-weight: 700; color: #b82558; letter-spacing: 0.4px; }
+    .page-text {
+      font-size: 15px; line-height: 1.75; color: #471d31; min-height: 92px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    }
+    .video-fallback {
+      font-size: 12px; font-weight: 600; color: #8c234d; padding: 10px; text-align: center;
+    }
+    .page-nav { display: flex; justify-content: space-between; gap: 10px; }
+    .btn-sec {
+      border: 1.5px solid #e07a9f; background: #fff5f8; color: #9e2a5b;
+      font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    }
+
+    .loyalty-card {
+      display: none; width: 100%; background: rgba(255, 255, 255, 0.94); border-radius: 18px;
+      padding: 18px 16px; text-align: center; box-shadow: 0 12px 28px rgba(176, 36, 87, 0.18);
+      flex-direction: column; gap: 12px; position: relative; min-height: 185px;
+    }
+    .loyalty-card.show { display: flex; }
+    .loyalty-question { font-size: 15px; font-weight: 700; color: #6b1d40; }
+    .loyalty-buttons {
+      display: flex; gap: 10px; justify-content: center; align-items: center;
+      min-height: 78px; position: relative; flex-wrap: wrap;
+    }
+    .btn-runaway {
+      border: 1.5px solid #e07a9f; background: #fff5f8; color: #9e2a5b;
+      font-size: 14px; font-weight: 600; padding: 10px 18px; border-radius: 999px;
+      cursor: pointer; transition: transform 0.16s ease; position: relative; z-index: 5;
+      touch-action: manipulation;
+    }
+    .loyalty-reply {
+      font-size: 14px; line-height: 1.75; color: #4a1e33; background: #fff0f6;
+      border-radius: 14px; padding: 14px; display: none;
+    }
+    .loyalty-reply.show { display: block; }
+    .plea-badge {
+      display: inline-block; font-size: 12px; font-weight: 700; color: #b82558;
+      background: #ffe1ec; padding: 3px 10px; border-radius: 999px; margin-bottom: 6px;
+    }
+    .wedding-title { font-size: 16px; font-weight: 700; color: #c92a65; margin-bottom: 6px; }
+    .ending-video-wrap {
+      margin-top: 12px; border-radius: 14px; overflow: hidden;
+      border: 2px solid #fff; background: #ffd6e7;
+    }
+    .ending-video-wrap video {
+      width: 100%; max-height: 220px; object-fit: cover; display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-emojis" id="floatingEmojis" aria-hidden="true"></div>
+  <div class="cry-burst-layer" id="cryBurstLayer" aria-hidden="true"></div>
+
+  <div class="scene">
+    <div class="top-badge">Ya min Htet · bby🎀</div>
+
+    <div class="envelope-wrapper" id="envelope" onclick="openEnvelope()">
+      <div class="envelope">
+        <div class="envelope-back"></div>
+        <div class="letter">
+          <div class="letter-name">Ya min Htet</div>
+          <div class="letter-tag">bby🎀</div>
+          <div class="letter-msg">bby🎀 အတွက် စာအုပ်လေး ၁၀ မျက်နှာ 💌📖</div>
+        </div>
+        <div class="envelope-front"></div>
+        <div class="envelope-bottom"></div>
+        <div class="flap"></div>
+        <div class="seal">bby🎀</div>
+      </div>
+    </div>
+
+    <div class="hint" id="hintText">စာအိတ်ဖွင့်ခလုတ် သို့မဟုတ် စာအိတ်ကို နှိပ်ပြီး စာအုပ်ကို လှန်ဖတ်ကြည့်ပါ ✨</div>
+    <button class="btn-main" id="openBtn" onclick="openEnvelope()">စာအိတ် ဖွင့်မယ် 💌</button>
+
+    <div class="book-wrapper" id="bookWrapper">
+      <div class="book-cover-frame">
+        <div class="book-spine-line"></div>
+        <div class="pages-box" id="pagesBox">
+          <div class="page-counter" id="pageCounter">📖 စာမျက်နှာ 1 / 10</div>
+          <div class="page-text" id="pageText"></div>
+          <div class="page-nav">
+            <button class="btn-sec" onclick="prevPage()">← ရှေ့ရွက်လှန်</button>
+            <button class="btn-main" id="nextBtn" onclick="nextPage()">နောက်ရွက်လှန် →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="loyalty-card" id="loyaltyCard">
+      <div class="loyalty-question">စာအုပ်ထဲက စာ ၁၀ မျက်နှာလုံး ဖတ်ပြီးပြီဆိုတော့…<br />ကိုယ့်အပေါ် အမြဲ သစ္စာရှိပါ့မလား? 🥺💕</div>
+      <div class="loyalty-buttons" id="loyaltyButtons">
+        <button class="btn-loyal" onclick="chooseLoyal()">သစ္စာရှိပါ့မယ် 💖</button>
+        <button class="btn-runaway" id="runawayBtn" onmouseover="runAway()" ontouchstart="runAway()" onclick="runAway()">သစ္စာမရှိဘူး 😭💔</button>
+      </div>
+      <div class="loyalty-reply" id="loyaltyReply"></div>
+    </div>
+  </div>
+
+  <script>
+    const pages = [
+      { text: "bby🎀 ရေ… ကိုယ် bby🎀 ကို အရမ်းချစ်တယ်၊ ဘယ်အရာနဲ့မှ မလဲနိုင်အောင် ချစ်တယ် 💖✨", video: null },
+      { text: "တစ်နေ့ထက်တစ်နေ့ bby🎀 အပေါ် ကိုယ့်အချစ်တွေ ပိုပိုတိုးလာပြီး အမြဲ တန်ဖိုးထားချင်တယ် 💕🌸", video: null },
+      { text: "bby🎀 ကို ခဏလေး မမြင်ရ၊ စကားမပြောရရင်တောင် ကိုယ် အရမ်းလွမ်းနေတတ်တယ် 🥺💓", video: null },
+      { text: "မြန်မြန်လည်း တွေ့ချင်ပြီ၊ အနီးကပ် ဖက်ထားပြီး အလွမ်းပြေ ချင်လိုက်တာ 🤗💌", video: null },
+      { text: "ကိုယ် အရမ်းသဝန်တိုတယ်နော်… bby🎀 က ကိုယ်တစ်ယောက်တည်းပဲ ဖြစ်ရမယ် 😤🎀", video: null },
+      { text: "ဘယ်သူနဲ့မှ အရောတဝင် မနေပါနဲ့ကွာ၊ ကိုယ် စိတ်ပူပြီး သဝန်တိုလွန်းလို့ပါ 💔😤", video: null },
+      { text: "bby🎀 ဘယ်သွားသွား၊ ဘာလုပ်လုပ် ကိုယ်တစ်ယောက်တည်းကိုပဲ ဦးစားပေးစေချင်တယ် 💕🔒", video: null },
+      { text: "ကိုယ်တို့ကြားမှာ သစ္စာတရားက အရေးအကြီးဆုံးပဲ၊ ဘယ်တော့မှ မဖောက်ပြန်စေချင်ဘူး 🥺💖", video: null },
+      { text: "စိတ်ကောက်ရင်လည်း ကိုယ် အမြဲချော့ပေးမှာမို့ ကိုယ့်အပေါ်ပဲ သစ္စာရှိရှိနဲ့ ချစ်ပေးနော် bby🎀 😘", video: null },
+      { text: "သစ္စာရှိရှိနဲ့ တစ်သက်လုံး အတူရှိသွားမယ်ဆိုရင် အောက်က မေးခွန်းလေးကို ဖြေပေးပါဦးနော် bby🎀 💍✨", video: null }
+    ];
+
+    const apologiesAndPleas = [
+      {
+        tag: "တောင်းပန်စာ 🥺💔",
+        msg: "တောင်းပန်ပါတယ် bby🎀 ရယ်… ကိုယ် ဘာအမှားလုပ်မိလို့လဲ၊ အဲလို မဖြေပါနဲ့လားကွာ 😭💧 ကိုယ် အရမ်းဝမ်းနည်းပြီး ရင်ကွဲရပါတယ် 🥺💔"
+      },
+      {
+        tag: "အသနားခံစာ 🙏🥺",
+        msg: "ကိုယ့်ကို သနားပါဦး bby🎀… ကိုယ့်ဘဝမှာ bby🎀 တစ်ယောက်တည်းပဲ ရှိတာပါ 🥺🙏 ကိုယ့်ကို တစ်ယောက်တည်း ထားမသွားပါနဲ့နော် 😭💕"
+      },
+      {
+        tag: "မျက်ရည်နဲ့ တောင်းပန်စာ 😭💧",
+        msg: "အဲလို နှိပ်တိုင်း ကိုယ် မျက်ရည်ကျရတယ် bby🎀 ရယ် 😭💧 ကိုယ် ဘယ်လောက် ချစ်ကြောင်း သိရဲ့သားနဲ့… ကိုယ့်အပေါ် သစ္စာရှိပေးပါလားကွာ 🥺💔"
+      },
+      {
+        tag: "ရင်တွင်း အသနားခံစာ 💓🙏",
+        msg: "ကိုယ် ဘာမှ မလိုချင်ပါဘူး bby🎀… ကိုယ့်ကို ချစ်ပြီး သစ္စာရှိပေးရင် ရပါပြီ 🙏💖 စိတ်မဆိုးပါနဲ့တော့နော်၊ ကိုယ် တောင်းပန်ပါတယ် 🥺✨"
+      },
+      {
+        tag: "နောက်ဆုံး အသနားခံစာ 🎀🥺",
+        msg: "bby🎀 မရှိရင် ကိုယ် ဘယ်လို ရှေ့ဆက်ရမလဲ မသိတော့ဘူး 😭💔 ကျေးဇူးပြုပြီး ကိုယ့်ကို မစွန့်ပစ်ပါနဲ့၊ သစ္စာရှိပေးပါနော် bby🎀 🥺🙏"
+      }
+    ];
+
+    let currentPage = 0;
+    let isFlipping = false;
+    let runawayCount = 0;
+    let loyalAccepted = false;
+
+    function openEnvelope() {
+      document.getElementById("envelope").classList.add("open");
+      document.getElementById("hintText").textContent = "စာအုပ်လေး ပွင့်လာပါပြီ၊ တစ်ရွက်ချင်း လှန်ဖတ်ကြည့်ပါ 📖💕";
+      document.getElementById("bookWrapper").classList.add("show");
+      renderPage();
+    }
+
+    function renderPage() {
+      const item = pages[currentPage];
+      document.getElementById("pageCounter").textContent = `📖 စာမျက်နှာ ${currentPage + 1} / ${pages.length}`;
+      document.getElementById("pageText").innerHTML = `<div>${item.text}</div>`;
+      document.getElementById("nextBtn").textContent =
+        currentPage === pages.length - 1 ? "မေးခွန်းဆီ သွားမယ် ↓" : "နောက်ရွက်လှန် →";
+
+      if (currentPage === pages.length - 1) {
+        document.getElementById("loyaltyCard").classList.add("show");
+      }
+    }
+
+    function flipToPage(targetIndex, direction) {
+      if (isFlipping || targetIndex < 0 || targetIndex >= pages.length) return;
+      isFlipping = true;
+      const box = document.getElementById("pagesBox");
+      const flipClass = direction === "next" ? "flip-next" : "flip-prev";
+      box.classList.add(flipClass);
+
+      setTimeout(() => {
+        currentPage = targetIndex;
+        renderPage();
+        box.classList.remove(flipClass);
+        setTimeout(() => {
+          isFlipping = false;
+        }, 260);
+      }, 190);
+    }
+
+    function nextPage() {
+      if (currentPage < pages.length - 1) {
+        flipToPage(currentPage + 1, "next");
+      } else {
+        const card = document.getElementById("loyaltyCard");
+        card.classList.add("show");
+        card.scrollIntoView({ behavior: "smooth", block: "end" });
+      }
+    }
+
+    function prevPage() {
+      if (currentPage > 0) {
+        flipToPage(currentPage - 1, "prev");
+      }
+    }
+
+    function runAway() {
+      const btn = document.getElementById("runawayBtn");
+      const area = document.getElementById("loyaltyButtons");
+      const maxX = Math.max(50, area.clientWidth - btn.offsetWidth - 16);
+      const randX = Math.floor(Math.random() * maxX) - maxX / 2;
+      const randY = Math.floor(Math.random() * 84) - 32;
+      btn.style.transform = `translate(${randX}px, ${randY}px)`;
+
+      spawnCryingEmojis();
+
+      const plea = apologiesAndPleas[runawayCount % apologiesAndPleas.length];
+      runawayCount++;
+
+      const reply = document.getElementById("loyaltyReply");
+      reply.innerHTML = `<div class="plea-badge">${plea.tag} (${runawayCount})</div><div>${plea.msg}</div>`;
+      reply.classList.add("show");
+    }
+
+    function chooseLoyal() {
+      loyalAccepted = true;
+      const reply = document.getElementById("loyaltyReply");
+      reply.innerHTML =
+        '<div class="wedding-title">တစ်နေ့ ကိုယ်တို့ လက်ထပ်ကြမယ်နော် 💍👰‍♀️🤵‍♂️</div>' +
+        "အရမ်းချစ်တယ် bby🎀… bby🎀 တစ်ယောက်တည်းကိုပဲ သစ္စာရှိရှိ ချစ်ပြီး<br />" +
+        "တစ်နေ့ အတူတူ လက်ထပ်ပေါင်းသင်းသွားမယ်နော် 💕✨" +
+        '<div class="ending-video-wrap">' +
+          '<video id="loyalVideo" src="video1.mp4" controls playsinline preload="metadata" onerror="this.outerHTML=\'<div class=video-fallback>video1.mp4 တင်ပေးပါ</div>\'"></video>' +
+        "</div>";
+      reply.classList.add("show");
+      reply.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+
+    const emojis = ["🎀", "💕", "✨", "💖", "🌸"];
+    const container = document.getElementById("floatingEmojis");
+    for (let i = 0; i < 16; i++) {
+      const span = document.createElement("span");
+      span.className = "float-item";
+      span.textContent = emojis[i % emojis.length];
+      span.style.left = `${(i * 6.5 + (i % 3) * 2) % 94}%`;
+      span.style.fontSize = `${18 + (i % 4) * 4}px`;
+      span.style.animationDuration = `${7 + (i % 5) * 2}s`;
+      span.style.animationDelay = `-${(i * 1.1) % 8}s`;
+      container.appendChild(span);
+    }
+
+    function spawnCryingEmojis() {
+      const cryLayer = document.getElementById("cryBurstLayer");
+      const cryEmojis = ["😭", "😢", "🥺", "💧"];
+      for (let i = 0; i < 20; i++) {
+        const el = document.createElement("span");
+        el.className = "cry-emoji";
+        el.textContent = cryEmojis[i % cryEmojis.length];
+        el.style.left = `${Math.random() * 92}%`;
+        el.style.fontSize = `${22 + Math.floor(Math.random() * 14)}px`;
+        const duration = 3 + Math.random() * 2;
+        el.style.animationDuration = `${duration}s`;
+        el.style.animationDelay = `${Math.random() * 0.5}s`;
+        cryLayer.appendChild(el);
+        setTimeout(() => el.remove(), (duration + 0.7) * 1000);
+      }
+    }
+  </script>
+</body>
+  </html>
+          
