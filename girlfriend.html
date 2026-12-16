@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For bby🎀 💖</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: "Padauk", "Pyidaungsu", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #ffe3ec 0%, #ffd6e5 45%, #fce1f2 100%);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Floating hearts & sparkles */
+    .bg-float {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .float-item {
+      position: absolute;
+      bottom: -40px;
+      font-size: 20px;
+      opacity: 0.65;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.75; }
+      100% { transform: translateY(-110vh) rotate(25deg); opacity: 0; }
+    }
+
+    .card {
+      width: 100%;
+      max-width: 390px;
+      background: rgba(255, 252, 254, 0.96);
+      border: 2px solid #ffb8d0;
+      border-radius: 28px;
+      padding: 26px 22px 30px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(214, 51, 108, 0.16);
+      position: relative;
+      z-index: 2;
+    }
+    .top-badge {
+      display: inline-block;
+      background: #fff0f6;
+      color: #c2255c;
+      border: 1px solid #fcc2d7;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .sticker-box {
+      width: 156px;
+      height: 156px;
+      margin: 0 auto 18px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #fff0f6, #ffe3ec);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 70px;
+      border: 2px solid #ffc9de;
+      box-shadow: 0 10px 24px rgba(214, 51, 108, 0.1);
+    }
+    .question {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #a61e4d;
+      margin-bottom: 24px;
+      line-height: 1.65;
+    }
+    .btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      min-height: 64px;
+    }
+    button {
+      border: none;
+      border-radius: 16px;
+      padding: 12px 26px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    #yesBtn {
+      background: linear-gradient(135deg, #f06595, #d6336c);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(214, 51, 108, 0.35);
+      z-index: 5;
+    }
+    #noBtn {
+      background: linear-gradient(135deg, #74c0fc, #339af0);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(51, 154, 240, 0.3);
+      z-index: 20;
+    }
+    #noBtn.dodging {
+      position: fixed;
+    }
+
+    /* Warning Toast */
+    .warning-toast {
+      position: fixed;
+      top: 16%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff0f6;
+      color: #c2255c;
+      border: 1.5px solid #faa2c1;
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(194, 37, 92, 0.18);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 999;
+      white-space: nowrap;
+      max-width: 92vw;
+    }
+    .warning-toast.show {
+      opacity: 1;
+    }
+
+    /* Pink Envelope Stage */
+    .envelope-stage {
+      display: none;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      position: relative;
+      z-index: 5;
+    }
+    .header-pill {
+      display: inline-block;
+      background: #ffffff;
+      color: #c2255c;
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      box-shadow: 0 8px 20px rgba(214, 51, 108, 0.14);
+      margin-bottom: 18px;
+    }
+    .pink-envelope {
+      width: 100%;
+      height: 215px;
+      background: linear-gradient(180deg, #ff7eb3 0%, #ff5c9d 100%);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 18px 38px rgba(214, 51, 108, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease;
+    }
+    .pink-envelope:hover {
+      transform: scale(1.02);
+    }
+    /* Envelope flaps */
+    .pink-envelope::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      border-left: 190px solid transparent;
+      border-right: 190px solid transparent;
+      border-top: 112px solid rgba(255, 255, 255, 0.26);
+    }
+    .pink-envelope::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      border-left: 190px solid rgba(255, 194, 220, 0.45);
+      border-right: 190px solid rgba(255, 194, 220, 0.45);
+      border-bottom: 115px solid rgba(255, 143, 188, 0.55);
+    }
+    .seal-badge {
+      position: relative;
+      z-index: 3;
+      background: #ffffff;
+      color: #c2255c;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 1rem;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    }
+    .env-caption {
+      margin-top: 16px;
+      color: #86194f;
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .open-btn {
+      margin-top: 14px;
+      background: linear-gradient(135deg, #f06595, #d6336c);
+      color: #ffffff;
+      padding: 12px 26px;
+      border-radius: 999px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(214, 51, 108, 0.32);
+    }
+
+    /* Love Letter Stage */
+    .letter-stage {
+      display: none;
+      max-width: 390px;
+      width: 100%;
+      background: rgba(255, 250, 252, 0.98);
+      border: 2px solid #ffa8c5;
+      border-radius: 26px;
+      padding: 26px 22px;
+      box-shadow: 0 22px 48px rgba(214, 51, 108, 0.2);
+      color: #4a1c30;
+      line-height: 1.85;
+      position: relative;
+      z-index: 5;
+    }
+    .letter-stage h2 {
+      text-align: center;
+      color: #c2255c;
+      font-size: 1.18rem;
+      margin-bottom: 16px;
+    }
+    .letter-stage p {
+      margin-bottom: 14px;
+      font-size: 0.98rem;
+    }
+    .letter-stage .sign {
+      text-align: right;
+      font-weight: 700;
+      color: #a61e4d;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-float" id="bgFloat"></div>
+  <div id="warningToast" class="warning-toast"></div>
+
+  <div class="card" id="quizCard">
+    <div class="top-badge">bby🎀 · Special Note</div>
+    <div class="sticker-box" id="stickerBox">🧸🐼</div>
+    <div class="question" id="questionText">bby🎀 ကိုယ့်ကို ချစ်တယ်မလား ဟင်... 💕</div>
+    <div class="btn-row" id="btnRow">
+      <button id="yesBtn" type="button">Yes</button>
+      <button id="noBtn" type="button">No</button>
+    </div>
+  </div>
+
+  <div class="envelope-stage" id="envelopeStage">
+    <div class="header-pill">bby🎀 · 💌</div>
+    <div class="pink-envelope" id="envelopeBox" title="စာအိတ်ကို နှိပ်ဖွင့်ပါ">
+      <div class="seal-badge">bby🎀</div>
+    </div>
+    <div class="env-caption">စာအိတ်ဖွင့်ခလုတ် သို့မဟုတ် စာအိတ်ကို နှိပ်ပြီး<br/>စာလွှာလေးကို ဖတ်ကြည့်ပါ ✨</div>
+    <button class="open-btn" id="openLetterBtn" type="button">စာအိတ် ဖွင့်မယ် 💌</button>
+  </div>
+
+  <div class="letter-stage" id="letterStage">
+    <h2>💖 ကိုယ့်ရဲ့ ချစ်ရတဲ့ bby🎀 အတွက် 💖</h2>
+    <p>ဒီကမ္ဘာမှာ လူတွေအများကြီးရှိတဲ့အထဲကို bby🎀 နဲ့ ဆုံတွေ့ခဲ့ရတာဟာ ကိုယ့်အတွက်တော့ အလှပဆုံးသော ကံကြမ္မာတစ်ခုပါပဲ။</p>
+    <p>bby🎀 ပြုံးနေတဲ့အချိန်တိုင်း ကိုယ့်စိတ်ထဲမှာ အေးချမ်းပျော်ရွှင်ရသလို၊ bby🎀 စိတ်ညစ်တဲ့အချိန်တိုင်းလည်း ကိုယ်က အနားမှာ အမြဲရှိနေပြီး ဂရုစိုက်ပေးသွားမှာပါ။</p>
+    <p>ကိုယ့်ရဲ့ ချစ်ရတဲ့ bby🎀 ကို အမြဲတမ်း အလေးထားပြီး ချစ်နေမှာပါ... 💕✨</p>
+    <div class="sign">အမြဲချစ်တဲ့ ကိုယ် 💕</div>
+  </div>
+
+  <script>
+    // လိုအပ်ရင် Formspree endpoint ထည့်ပါ (ဥပမာ "https://formspree.io/f/your_id")
+    const FORMSPREE_ENDPOINT = "";
+
+    // Floating hearts & sparkles
+    const bgFloat = document.getElementById("bgFloat");
+    const icons = ["💕", "✨", "🎀", "🌸", "💖"];
+    for (let i = 0; i < 14; i++) {
+      const el = document.createElement("span");
+      el.className = "float-item";
+      el.textContent = icons[i % icons.length];
+      el.style.left = Math.floor(Math.random() * 94) + "%";
+      el.style.animationDuration = (6 + Math.random() * 5) + "s";
+      el.style.animationDelay = (Math.random() * 4) + "s";
+      bgFloat.appendChild(el);
+    }
+
+    const steps = [
+      {
+        label: "Step 1 (bby🎀 ကိုယ့်ကို ချစ်တယ်မလား)",
+        question: "bby🎀 ကိုယ့်ကို ချစ်တယ်မလား ဟင်... 💕",
+        sticker: "🧸🐼",
+        warnings: ["⚠️ bby🎀 က No နှိပ်လို့ မရဘူးလေ! ❤️"],
+        dodge: false,
+        growYes: false
+      },
+      {
+        label: "Step 2 (ကိုယ့်အပေါ် အမြဲနွေးထွေးနေမှာလား)",
+        question: "ကိုယ့်အပေါ် အမြဲနွေးနွေးထွေးထွေး ရှိနေပေးမှာလား bby🎀... 🥺",
+        sticker: "🫶🧸",
+        warnings: [
+          "⚠️ တကယ်ကြီး No နှိပ်မှာလား bby🎀? 💢",
+          "⚠️ Yes ပဲ နှိပ်ပါတော့ကွာ! 😂",
+          "⚠️ No လို့ နှိပ်လို့ မရပါဘူး bby🎀 ရဲ့! ❤️"
+        ],
+        dodge: true,
+        growYes: false
+      },
+      {
+        label: "Step 3 (ကိုယ့်ရဲ့ bby🎀 အဖြစ် အမြဲရှိနေပေးမယ်မလား)",
+        question: "ဒါဆို ကိုယ့်ရဲ့ bby🎀 အဖြစ် အမြဲရှိနေပေးမယ်မလား! 💌",
+        sticker: "🥰💘",
+        warnings: [
+          "⚠️ Yes ပဲ နှိပ်ပါ bby🎀 ရယ်! 😂",
+          "⚠️ No နှိပ်လို့ မရအောင် ပြေးနေပြီနော်! ❤️",
+          "⚠️ ကိုယ့်ကို ချစ်ရင် Yes နှိပ်လိုက်တော့! 💢"
+        ],
+        dodge: true,
+        growYes: true
+      }
+    ];
+
+    let currentStep = 0;
+    let warnIndex = 0;
+    let yesScale = 1;
+
+    const stickerBox = document.getElementById("stickerBox");
+    const questionText = document.getElementById("questionText");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const warningToast = document.getElementById("warningToast");
+    const quizCard = document.getElementById("quizCard");
+    const envelopeStage = document.getElementById("envelopeStage");
+    const envelopeBox = document.getElementById("envelopeBox");
+    const openLetterBtn = document.getElementById("openLetterBtn");
+    const letterStage = document.getElementById("letterStage");
+
+    function showWarning(msg) {
+      warningToast.textContent = msg;
+      warningToast.classList.add("show");
+      clearTimeout(showWarning._timer);
+      showWarning._timer = setTimeout(() => {
+        warningToast.classList.remove("show");
+      }, 1600);
+    }
+
+    function sendToFormspree(stepName, answer) {
+      if (!FORMSPREE_ENDPOINT) return;
+      fetch(FORMSPREE_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          Step: stepName,
+          Answer: answer,
+          Timestamp: new Date().toLocaleString()
+        })
+      }).catch(() => {});
+    }
+
+    function moveNoButtonRandomly() {
+      noBtn.classList.add("dodging");
+      const btnW = noBtn.offsetWidth || 80;
+      const btnH = noBtn.offsetHeight || 44;
+      const maxX = Math.max(20, window.innerWidth - btnW - 24);
+      const maxY = Math.max(80, window.innerHeight - btnH - 40);
+      const randX = Math.floor(Math.random() * maxX) + 12;
+      const randY = Math.floor(Math.random() * maxY) + 60;
+      noBtn.style.left = randX + "px";
+      noBtn.style.top = randY + "px";
+    }
+
+    function resetNoButton() {
+      noBtn.classList.remove("dodging");
+      noBtn.style.left = "";
+      noBtn.style.top = "";
+    }
+
+    function handleNoAction(e) {
+      e.preventDefault();
+      const stepData = steps[currentStep];
+      const msg = stepData.warnings[warnIndex % stepData.warnings.length];
+      warnIndex++;
+      showWarning(msg);
+
+      if (stepData.dodge) {
+        moveNoButtonRandomly();
+      }
+      if (stepData.growYes) {
+        yesScale = Math.min(yesScale + 0.25, 2.2);
+        yesBtn.style.transform = `scale(${yesScale})`;
+      }
+    }
+
+    noBtn.addEventListener("click", handleNoAction);
+    noBtn.addEventListener("pointerenter", () => {
+      if (steps[currentStep].dodge) {
+        moveNoButtonRandomly();
+      }
+    });
+
+    yesBtn.addEventListener("click", () => {
+      const stepData = steps[currentStep];
+      sendToFormspree(stepData.label, "Yes");
+
+      currentStep++;
+      warnIndex = 0;
+      resetNoButton();
+
+      if (currentStep < steps.length) {
+        const nextData = steps[currentStep];
+        questionText.textContent = nextData.question;
+        stickerBox.textContent = nextData.sticker;
+        if (nextData.growYes) {
+          yesScale = 1.3;
+          yesBtn.style.transform = `scale(${yesScale})`;
+        } else {
+          yesScale = 1;
+          yesBtn.style.transform = "scale(1)";
+        }
+      } else {
+        yesBtn.style.transform = "scale(1)";
+        quizCard.style.display = "none";
+        envelopeStage.style.display = "block";
+      }
+    });
+
+    function revealLetter() {
+      envelopeStage.style.display = "none";
+      letterStage.style.display = "block";
+    }
+
+    envelopeBox.addEventListener("click", revealLetter);
+    openLetterBtn.addEventListener("click", revealLetter);
+  </script>
+</body>
+      </html>
+      
