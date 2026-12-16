@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For bby🎀 💖</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #ff9a56 0%, #ff758c 50%, #f6d365 100%);
+      overflow-x: hidden;
+      position: relative;
+    }
+    .card {
+      width: 100%;
+      max-width: 390px;
+      background: #fff9f5;
+      border-radius: 26px;
+      padding: 26px 22px 30px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.14);
+      position: relative;
+      z-index: 2;
+    }
+    .sticker-box {
+      width: 170px;
+      height: 170px;
+      margin: 0 auto 18px;
+      border-radius: 22px;
+      background: #fff3eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 76px;
+      box-shadow: inset 0 0 0 2px #ffe1cc;
+    }
+    .question {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #b8325a;
+      margin-bottom: 24px;
+      line-height: 1.55;
+    }
+    .btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      min-height: 64px;
+    }
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 26px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    #yesBtn {
+      background: linear-gradient(135deg, #ff7e5f, #ff4b6e);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(255, 75, 110, 0.35);
+      z-index: 5;
+    }
+    #noBtn {
+      background: linear-gradient(135deg, #4da6ff, #2b6cb0);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(43, 108, 176, 0.32);
+      z-index: 20;
+    }
+    #noBtn.dodging {
+      position: fixed;
+    }
+
+    /* Warning Toast */
+    .warning-toast {
+      position: fixed;
+      top: 18%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff5f5;
+      color: #c53030;
+      border: 1.5px solid #feb2b2;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 999;
+      white-space: nowrap;
+      max-width: 92vw;
+    }
+    .warning-toast.show {
+      opacity: 1;
+    }
+
+    /* Envelope Stage */
+    .envelope-stage {
+      display: none;
+      text-align: center;
+      z-index: 5;
+    }
+    .envelope-card {
+      background: #fff7f8;
+      border-radius: 24px;
+      padding: 26px 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+      transition: transform 0.25s ease;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+    .envelope-card:hover {
+      transform: scale(1.03);
+    }
+    .roses-art {
+      font-size: 62px;
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+    .epostcard-pill {
+      display: inline-block;
+      background: #fff0f4;
+      color: #c2255c;
+      border: 1.5px solid #fcc2d7;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    /* Letter Stage */
+    .letter-stage {
+      display: none;
+      max-width: 380px;
+      width: 100%;
+      background: #fff5f7;
+      border: 2px solid #ffa8c5;
+      border-radius: 24px;
+      padding: 26px 22px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.16);
+      color: #3d242c;
+      line-height: 1.75;
+      z-index: 5;
+    }
+    .letter-stage h2 {
+      text-align: center;
+      color: #d6336c;
+      font-size: 1.2rem;
+      margin-bottom: 16px;
+    }
+    .letter-stage p {
+      margin-bottom: 14px;
+      font-size: 0.98rem;
+    }
+    .letter-stage .sign {
+      text-align: right;
+      font-weight: 700;
+      color: #c9184a;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div id="warningToast" class="warning-toast"></div>
+
+  <div class="card" id="quizCard">
+    <div class="sticker-box" id="stickerBox">🧸🐼</div>
+    <div class="question" id="questionText">bby🎀 ကိုယ့်ကို ချစ်တယ်မလား ဟင်... 💕</div>
+    <div class="btn-row" id="btnRow">
+      <button id="yesBtn" type="button">Yes</button>
+      <button id="noBtn" type="button">No</button>
+    </div>
+  </div>
+
+  <div class="envelope-stage" id="envelopeStage">
+    <div class="envelope-card" id="envelopeCard" title="နှိပ်ပြီး စာဖတ်ပါ">
+      <div class="roses-art">🌹💌🌹</div>
+      <div class="epostcard-pill">For bby🎀 ✨</div>
+    </div>
+  </div>
+
+  <div class="letter-stage" id="letterStage">
+    <h2>💖 ကိုယ့်ရဲ့ ချစ်ရတဲ့ bby🎀 အတွက် 💖</h2>
+    <p>ဒီကမ္ဘာမှာ လူတွေအများကြီးရှိတဲ့အထဲကို bby🎀 နဲ့ ဆုံတွေ့ခဲ့ရတာဟာ ကိုယ့်အတွက်တော့ အလှပဆုံးသော ကံကြမ္မာတစ်ခုပါပဲ။</p>
+    <p>bby🎀 ပြုံးနေတဲ့အချိန်တိုင်း ကိုယ့်စိတ်ထဲမှာ အေးချမ်းပျော်ရွှင်ရသလို၊ bby🎀 စိတ်ညစ်တဲ့အချိန်တိုင်းလည်း ကိုယ်က အနားမှာ အမြဲရှိနေပြီး ဂရုစိုက်ပေးသွားမှာပါ။</p>
+    <p>ကိုယ့်ရဲ့ ချစ်ရတဲ့ bby🎀 ကို အမြဲတမ်း အလေးထားပြီး ချစ်နေမှာပါ... 💕✨</p>
+    <div class="sign">အမြဲချစ်တဲ့ ကိုယ် 💕</div>
+  </div>
+
+  <script>
+    // လိုအပ်ရင် Formspree endpoint ထည့်ပါ (ဥပမာ "https://formspree.io/f/your_id")
+    const FORMSPREE_ENDPOINT = "";
+
+    const steps = [
+      {
+        label: "Step 1 (bby🎀 ကိုယ့်ကို ချစ်တယ်မလား)",
+        question: "bby🎀 ကိုယ့်ကို ချစ်တယ်မလား ဟင်... 💕",
+        sticker: "🧸🐼",
+        warnings: ["⚠️ bby🎀 က No နှိပ်လို့ မရဘူးလေ! ❤️"],
+        dodge: false,
+        growYes: false
+      },
+      {
+        label: "Step 2 (ကိုယ့်အပေါ် အမြဲနွေးထွေးနေမှာလား)",
+        question: "ကို
+    
