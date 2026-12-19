@@ -1,0 +1,3137 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff6aa2" />
+  <meta name="color-scheme" content="only light" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="bby Love" />
+  <title>Ya min Htet · bby</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --pink-bg-1: #ffe8f1;
+      --pink-bg-2: #ffd6e6;
+      --pink-main: #ff5c99;
+      --pink-deep: #d62f6f;
+      --pink-dark: #8b2252;
+      --env-body: #ff69a6;
+      --env-left: #ff589b;
+      --env-right: #ff4f95;
+      --env-bottom: #ff6ca9;
+      --env-flap: #ff7fb4;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #2a101d 0%, #44162c 50%, #26101b 100%);
+    }
+
+    /* App frame: full screen on mobile, phone-like card on desktop */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      margin: 0 auto;
+      background: var(--pink-bg-1);
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    /* TikTok vertical snap scroller */
+    .feed-scroller {
+      width: 100%;
+      height: 100%;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+    }
+    .feed-scroller::-webkit-scrollbar {
+      display: none;
+    }
+
+    .snap-screen {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* Top floating pill */
+    .top-badge {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--pink-dark);
+      box-shadow: 0 6px 20px rgba(214, 47, 111, 0.14);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Envelope Screen */
+    .envelope-screen {
+      background: linear-gradient(180deg, #ffeaf2 0%, #ffdfec 48%, #ffd3e5 100%);
+    }
+
+    .floating-deco {
+      position: absolute;
+      pointer-events: none;
+      user-select: none;
+      animation: floatY 5.5s ease-in-out infinite;
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(6deg); }
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { transform: translateY(0); opacity: 0.9; }
+      50% { transform: translateY(5px); opacity: 0.55; }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .spin-disc {
+      animation: spinSlow 6s linear infinite;
+    }
+
+    .bounce-hint {
+      animation: pulseSoft 1.8s ease-in-out infinite;
+    }
+
+    /* CSS 3D Envelope */
+    .envelope-wrap {
+      position: relative;
+      width: min(80vw, 326px);
+      height: 210px;
+      margin: 0 auto;
+      cursor: pointer;
+      perspective: 900px;
+      transition: transform 0.25s ease;
+    }
+    .envelope-wrap:active {
+      transform: scale(0.985);
+    }
+
+    .env-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: linear-gradient(160deg, #ff7ab2 0%, #ff5599 100%);
+      box-shadow: 0 22px 40px rgba(214, 47, 111, 0.26);
+    }
+
+    /* Triangle flaps using clip-path */
+    .env-left {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, #ff6ca9 0%, #ff5096 100%);
+      clip-path: polygon(0 0, 50% 54%, 0 100%);
+      border-bottom-left-radius: 12px;
+      border-top-left-radius: 12px;
+      z-index: 3;
+    }
+
+    .env-right {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(240deg, #ff6aa8 0%, #ff4b93 100%);
+      clip-path: polygon(100% 0, 50% 54%, 100% 100%);
+      border-bottom-right-radius: 12px;
+      border-top-right-radius: 12px;
+      z-index: 3;
+    }
+
+    .env-bottom {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, #ff6ea9 0%, #ff82b5 100%);
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+      z-index: 4;
+    }
+
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #ff8ab9 0%, #ff5f9e 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 56%);
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), z-index 0.3s;
+      z-index: 5;
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+    }
+
+    .envelope-wrap.is-open .env-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .env-seal {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -44%);
+      z-index: 6;
+      background: #ffffff;
+      color: var(--pink-deep);
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 16px;
+      box-shadow: 0 8px 22px rgba(173, 31, 88, 0.22);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .envelope-wrap.is-open .env-seal {
+      opacity: 0;
+      transform: translate(-50%, -70%) scale(0.7);
+      pointer-events: none;
+    }
+
+    .env-letter-peek {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 16px;
+      bottom: 18px;
+      background: #fffafb;
+      border-radius: 10px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      color: var(--pink-dark);
+      box-shadow: 0 4px 16px rgba(173, 31, 88, 0.12);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
+    }
+
+    .envelope-wrap.is-open .env-letter-peek {
+      transform: translateY(-64px);
+      z-index: 7;
+      box-shadow: 0 18px 40px rgba(173, 31, 88, 0.22);
+    }
+
+    .open-btn {
+      background: linear-gradient(135deg, #ff649f 0%, #f04684 100%);
+      box-shadow: 0 12px 26px rgba(240, 70, 132, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .open-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Double-tap floating heart */
+    .tap-heart {
+      position: fixed;
+      pointer-events: none;
+      font-size: 76px;
+      z-index: 90;
+      transform: translate(-50%, -50%) scale(0.3);
+      animation: popHeart 0.8s ease-out forwards;
+      filter: drop-shadow(0 8px 20px rgba(255, 60, 128, 0.5));
+    }
+
+    @keyframes popHeart {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(-12deg); }
+      25% { opacity: 1; transform: translate(-50%, -60%) scale(1.18) rotate(8deg); }
+      100% { opacity: 0; transform: translate(-50%, -150%) scale(1.4) rotate(-6deg); }
+    }
+
+    /* Right action rail buttons */
+    .rail-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+      transition: transform 0.16s ease;
+    }
+    .rail-btn:active {
+      transform: scale(0.86);
+    }
+
+    .rail-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    /* Bottom App Navigation */
+    .bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(64px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: rgba(24, 12, 20, 0.72);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      z-index: 40;
+    }
+
+    .poem-card-glass {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    }
+
+    /* TikTok-Style Filters & Floating Effects */
+    .fx-none { filter: none; }
+    .fx-pink { filter: saturate(1.22) contrast(1.04) brightness(1.06) hue-rotate(-10deg); }
+    .fx-warm { filter: sepia(0.28) saturate(1.38) brightness(1.05); }
+    .fx-vintage { filter: sepia(0.55) contrast(0.95) brightness(0.94); }
+    .fx-bw { filter: grayscale(1) contrast(1.12); }
+    .fx-dreamy { filter: brightness(1.1) contrast(0.92) saturate(1.18) blur(0.4px); }
+    .fx-bright { filter: brightness(1.18) contrast(0.97) saturate(1.06); }
+    .fx-glass { filter: brightness(1.14) contrast(1.05) saturate(1.08) blur(0.25px); }
+    .fx-peach { filter: brightness(1.08) sepia(0.16) saturate(1.24) hue-rotate(-6deg); }
+    .fx-cool { filter: brightness(1.06) contrast(1.04) saturate(1.1) hue-rotate(14deg); }
+    .beauty-tint-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      mix-blend-mode: soft-light;
+      z-index: 4;
+    }
+
+    .fx-overlay-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 5;
+    }
+
+    .fx-particle {
+      position: absolute;
+      animation: fxFloatUp 3.2s linear infinite;
+      opacity: 0;
+      user-select: none;
+    }
+
+    @keyframes fxFloatUp {
+      0% { transform: translateY(105%) scale(0.75); opacity: 0; }
+      20% { opacity: 0.92; }
+      80% { opacity: 0.85; }
+      100% { transform: translateY(-20%) scale(1.15); opacity: 0; }
+    }
+
+    .cry-drop {
+      position: fixed;
+      top: -40px;
+      pointer-events: none;
+      z-index: 95;
+      animation: cryFall 2.6s linear forwards;
+      user-select: none;
+    }
+    @keyframes cryFall {
+      0% { transform: translateY(-20px) rotate(0deg) scale(0.9); opacity: 1; }
+      85% { opacity: 0.95; }
+      100% { transform: translateY(108dvh) rotate(24deg) scale(1.1); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top filter bar removed so each tab is cleanly separated -->
+
+    <!-- Main vertical snap-scroll feed -->
+    <main id="feedScroller" class="feed-scroller">
+      <!-- Newly added custom envelopes render ABOVE the original so newest is always on top -->
+      <div id="customEnvelopesContainer" class="contents"></div>
+
+      <!-- Screen 1: Preserved Pink Love Envelope (Original #1 - untouched design & 10-page book) -->
+      <section id="envelopeScreen" class="snap-screen envelope-screen flex flex-col items-center justify-between px-5 pt-8 pb-24">
+        <!-- Decorative floating elements (kept in outer margins so text stays clear) -->
+        <span class="floating-deco text-2xl opacity-85" style="top: 3%; left: 4%;">🌸</span>
+        <span class="floating-deco text-2xl opacity-85" style="top: 4%; right: 5%; animation-delay: 0.7s;">💕</span>
+        <span class="floating-deco text-xl opacity-80" style="top: 16%; right: 4%; animation-delay: 1.4s;">✨</span>
+        <span class="floating-deco text-2xl opacity-85" style="bottom: 18%; left: 4%; animation-delay: 0.4s;">🎀</span>
+        <span class="floating-deco text-2xl opacity-85" style="bottom: 17%; right: 5%; animation-delay: 1.9s;">💗</span>
+
+        <!-- Top pill -->
+        <div class="top-badge px-6 py-2 rounded-full text-sm sm:text-base font-semibold tracking-wide">
+          Ya min Htet · bby🎀
+        </div>
+
+        <!-- Center envelope -->
+        <div class="relative z-10 w-full flex flex-col items-center my-auto pt-2">
+          <div id="envelopeBox" class="envelope-wrap" role="button" aria-label="စာအိတ် ဖွင့်မယ်">
+            <div class="env-back"></div>
+            <div class="env-letter-peek">
+              <div class="text-xs uppercase tracking-widest text-pink-500 font-semibold mb-1">For My Dearest</div>
+              <div class="text-lg font-bold text-pink-800 mb-2">Ya min Htet · bby🎀</div>
+              <p class="text-xs sm:text-sm leading-relaxed text-pink-900/85">
+                <span>bby🎀 အတွက် စာအုပ်လေး ၁၀ မျက်နှာ 💌📖</span>
+              </p>
+              <button id="openEnvBookBtn" type="button" class="mt-3 px-4 py-1.5 rounded-full bg-pink-500 text-white text-xs font-semibold shadow hover:bg-pink-600 transition">
+                <span>စာအုပ်လှန်ဖတ်မယ် 📖</span>
+              </button>
+            </div>
+            <div class="env-left"></div>
+            <div class="env-right"></div>
+            <div class="env-bottom"></div>
+            <div class="env-flap"></div>
+            <div class="env-seal">bby🎀</div>
+          </div>
+
+          <p class="mt-8 text-center text-base sm:text-lg font-medium leading-relaxed max-w-[300px]" style="color: var(--pink-dark);">
+            <span data-i18n="envPrompt">စာအိတ်ဖွင့်ခလုတ် သို့မဟုတ် စာအိတ်ကို နှိပ်ပြီး စာအုပ်ကို လှန်ဖတ်ကြည့်ပါ ✨</span>
+          </p>
+
+          <button id="openEnvelopeBtn" type="button" class="open-btn mt-5 px-8 py-3.5 rounded-full text-white text-base font-bold flex items-center gap-2 cursor-pointer">
+            <span id="openBtnLabel">စာအိတ် ဖွင့်မယ် 💌</span>
+          </button>
+        </div>
+
+        <!-- Spacer to keep envelope nicely centered -->
+        <div class="h-4"></div>
+      </section>
+
+      <!-- Dynamic TikTok-style feed items will be injected here -->
+      <div id="dynamicFeedContainer" class="contents"></div>
+    </main>
+
+    <!-- Bottom App Navigation Bar: Separate standalone tabs (Letter · VD · Photo · Poem · pf) -->
+    <nav class="bottom-nav flex items-center justify-around px-2">
+      <button data-nav="envelope" class="nav-btn flex flex-col items-center gap-0.5 text-pink-400 min-w-[54px]">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        <span class="text-[10px] font-semibold" data-i18n="navEnvelope">စာအိတ်</span>
+      </button>
+
+      <button data-nav="videos" class="nav-btn flex flex-col items-center gap-0.5 text-white/70 min-w-[54px]">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[10px] font-medium" data-i18n="navVideos">VD</span>
+      </button>
+
+      <button data-nav="photos" class="nav-btn flex flex-col items-center gap-0.5 text-white/70 min-w-[54px]">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span class="text-[10px] font-medium" data-i18n="navPhotos">ပုံ</span>
+      </button>
+
+      <button data-nav="poems" class="nav-btn flex flex-col items-center gap-0.5 text-white/70 min-w-[54px]">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span class="text-[10px] font-medium" data-i18n="navPoems">ကဗျာ</span>
+      </button>
+
+      <button data-nav="profile" class="nav-btn flex flex-col items-center gap-0.5 text-white/70 min-w-[54px]">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        <span class="text-[10px] font-medium">pf</span>
+      </button>
+    </nav>
+
+    <!-- Add Video / Poem Modal -->
+    <div id="addModal" class="hidden absolute inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end justify-center">
+      <div class="w-full bg-[#1f121b] text-white rounded-t-3xl p-5 pb-8 border-t border-pink-400/25 max-h-[88dvh] overflow-y-auto">
+        <div class="w-10 h-1 bg-white/25 rounded-full mx-auto mb-4"></div>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base font-bold text-pink-200" data-i18n="addModalTitle">အသစ်ထည့်မယ် ✨</h2>
+          <button id="closeAddModalBtn" type="button" class="text-white/60 hover:text-white text-xl leading-none px-2">&times;</button>
+        </div>
+
+        <!-- Type Switch (Poem · Photo · Video · Envelope) -->
+        <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-white/10 mb-4">
+          <button type="button" data-add-type="poem" data-i18n="addTypePoem" class="add-type-btn py-2 rounded-lg text-[11px] font-semibold bg-pink-500 text-white transition">ကဗျာ</button>
+          <button type="button" data-add-type="photo" data-i18n="addTypePhoto" class="add-type-btn py-2 rounded-lg text-[11px] font-semibold text-white/75 transition">ပုံ</button>
+          <button type="button" data-add-type="video" data-i18n="addTypeVideo" class="add-type-btn py-2 rounded-lg text-[11px] font-semibold text-white/75 transition">VD</button>
+          <button type="button" data-add-type="envelope" class="add-type-btn py-2 rounded-lg text-[11px] font-semibold text-white/75 transition">စာအိတ်</button>
+        </div>
+
+        <form id="addForm" class="space-y-3">
+          <div>
+            <label class="block text-xs text-pink-200/80 mb-1" data-i18n="lblTitle">ခေါင်းစဉ်</label>
+            <input id="itemTitleInput" type="text" required placeholder="ဥပမာ - မင်းအတွက် ကဗျာ" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400" />
+          </div>
+
+          <div id="envelopeFields" class="hidden space-y-3">
+            <div>
+              <label class="block text-xs text-pink-200/80 mb-1">စာအိတ်တံဆိပ် နာမည် (Seal Label)</label>
+              <input id="itemEnvSealInput" type="text" placeholder="ဥပမာ - bby🎀" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400" />
+            </div>
+            <div>
+              <label class="block text-xs text-pink-200/80 mb-1">စာအိတ်ထဲက စာသား</label>
+              <textarea id="itemEnvTextInput" rows="4" placeholder="စာအိတ်ဖွင့်ရင် ပေါ်စေချင်တဲ့ စာသားလေး ရေးပါ..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400 leading-relaxed"></textarea>
+            </div>
+          </div>
+
+          <div id="poemFields">
+            <label class="block text-xs text-pink-200/80 mb-1" data-i18n="lblPoem">ကဗျာ စာသား</label>
+            <textarea id="itemPoemInput" rows="4" placeholder="ကဗျာ စာကြောင်းတွေ ဒီမှာ ရေးထည့်ပါ..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400 leading-relaxed"></textarea>
+          </div>
+
+          <div id="photoFields" class="hidden space-y-3">
+            <div>
+              <label class="block text-xs text-pink-200/80 mb-1" data-i18n="lblChooseImg">ပုံရွေးမယ် (ဖုန်းထဲမှ)</label>
+              <label class="flex flex-col items-center justify-center w-full py-3.5 px-3 rounded-xl bg-white/10 border border-dashed border-pink-300/45 text-xs text-pink-100 cursor-pointer hover:bg-white/15 transition">
+                <span id="photoUploadLabel">📷 ဖုန်းထဲက ပုံရွေးရန် နှိပ်ပါ</span>
+                <input id="itemPhotoFileInput" type="file" accept="image/*" class="hidden" />
+              </label>
+              <div id="photoPreviewWrap" class="hidden mt-2 relative rounded-xl overflow-hidden border border-white/20 bg-black max-h-44">
+                <img id="photoPreviewImg" src="" alt="preview" class="w-full max-h-44 object-cover fx-none" />
+                <div id="photoBeautyTint" class="beauty-tint-layer"></div>
+                <div id="photoPreviewFxLayer" class="fx-overlay-layer"></div>
+                <div id="photoPreviewOverlay" class="hidden absolute px-3 py-1 rounded-lg bg-black/55 backdrop-blur-sm text-white font-bold text-center whitespace-nowrap max-w-[92%] truncate pointer-events-none" style="left:50%;top:50%;transform:translate(-50%,-50%);font-size:16px;"></div>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-pink-200/80 mb-1" data-i18n="lblOverlayTxt">ပုံပေါ်မှာ ရေးမယ့် စာသား (Overlay)</label>
+              <input id="itemPhotoOverlayInput" type="text" placeholder="ပုံပေါ်မှာ ပေါ်စေချင်တဲ့ စာသား..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400" />
+            </div>
+            <div class="rounded-xl bg-white/5 border border-white/10 p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-semibold text-pink-200/90">စာလုံးအရွယ် &amp; နေရာချိန်မယ်</label>
+                <button type="button" id="resetOverlayStyleBtn" class="text-[10px] font-semibold text-pink-300 hover:text-white" data-i18n="btnCenter">အလယ်ပြန်ချ</button>
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] text-white/75 mb-0.5">
+                  <span data-i18n="lblFontSize">စာလုံး အရွယ်အစား</span>
+                  <span id="overlaySizeVal" class="font-bold text-pink-200">16px</span>
+                </div>
+                <input id="overlaySizeSlider" type="range" min="11" max="32" value="16" class="w-full accent-pink-500 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] text-white/75 mb-0.5">
+                  <span data-i18n="lblMoveX">ဘယ် / ညာ</span>
+                  <span id="overlayXVal" class="font-bold text-pink-200">50%</span>
+                </div>
+                <input id="overlayXSlider" type="range" min="10" max="90" value="50" class="w-full accent-pink-500 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] text-white/75 mb-0.5">
+                  <span data-i18n="lblMoveY">အပေါ် / အောက်</span>
+                  <span id="overlayYVal" class="font-bold text-pink-200">50%</span>
+                </div>
+                <input id="overlayYSlider" type="range" min="10" max="90" value="50" class="w-full accent-pink-500 cursor-pointer" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-pink-200/80 mb-1" data-i18n="lblPhotoCap">ပုံအောက်မှာ ရေးမယ့် စာသား (Caption)</label>
+              <textarea id="itemPhotoCaptionInput" rows="2" placeholder="ပုံအောက်မှာ ရေးချင်တဲ့ စာသား..." class="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400"></textarea>
+            </div>
+          </div>
+
+          <div id="videoFields" class="hidden space-y-3">
+            <!-- Video Source Mode Switch (Phone Gallery / Link) -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/10">
+              <button type="button" data-vd-mode="upload" class="vd-mode-btn py-1.5 rounded-lg text-[11px] font-bold bg-pink-500 text-white transition" data-i18n="vdModeUpload">📱 ဖုန်းထဲက</button>
+              <button type="button" data-vd-mode="link" class="vd-mode-btn py-1.5 rounded-lg text-[11px] font-semibold text-white/75 transition" data-i18n="vdModeLink">🔗 လင့်ခ်</button>
+            </div>
+
+            <!-- Mode 1: Phone Gallery Video Upload -->
+            <div id="vdUploadBox" class="space-y-2">
+              <label class="flex flex-col items-center justify-center w-full py-3.5 px-3 rounded-xl bg-white/10 border border-dashed border-pink-300/45 text-xs text-pink-100 cursor-pointer hover:bg-white/15 transition">
+                <span id="videoUploadLabel">🎬 ဖုန်းထဲက Video ရွေးရန် နှိပ်ပါ</span>
+                <input id="itemVideoFileInput" type="file" accept="video/*" class="hidden" />
+              </label>
+            </div>
+
+            <!-- Mode 3: YouTube / MP4 Link -->
+            <div id="vdLinkBox" class="hidden">
+              <label class="block text-xs text-pink-200/80 mb-1">YouTube Link သို့မဟုတ် MP4 Link</label>
+              <input id="itemVideoUrlInput" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400" />
+            </div>
+
+            <!-- Shared Video Preview -->
+            <div id="videoPreviewWrap" class="hidden relative rounded-xl overflow-hidden border border-white/20 bg-black">
+              <video id="videoPreviewEl" controls playsinline class="w-full max-h-48 object-cover fx-none"></video>
+              <div id="videoBeautyTint" class="beauty-tint-layer"></div>
+              <div id="videoPreviewFxLayer" class="fx-overlay-layer"></div>
+              <button type="button" id="clearVideoPreviewBtn" class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-black/70 text-white text-[10px] font-bold">✕</button>
+            </div>
+
+            <div>
+              <label class="block text-xs text-pink-200/80 mb-1">အညွှန်း (Caption)</label>
+              <input id="itemCaptionInput" type="text" placeholder="မင်းနဲ့အတူ ကြည့်ချင်တဲ့ ဗီဒီယိုလေး 💕" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400" />
+            </div>
+          </div>
+
+          <!-- TT-Style Full Beauty, Filters & Floating Effects Picker -->
+          <div class="rounded-xl bg-white/5 border border-pink-300/20 p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-pink-200" data-i18n="lblFxTitle">✨ Effects, အသားဖြူ &amp; Filter</label>
+              <button type="button" id="resetBeautyBtn" class="text-[10px] font-semibold text-pink-300 hover:text-white" data-i18n="btnResetFx">မူလပြန်ထား</button>
+            </div>
+
+            <!-- Filters -->
+            <div class="flex gap-1.5 overflow-x-auto pb-1">
+              <button type="button" data-fx-filter="none" class="fx-filter-btn shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-pink-500 text-white transition">မူလ</button>
+              <button type="button" data-fx-filter="bright" class="fx-filter-btn shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-white/10 text-white/80 transition">🤍 Bright</button>
+              <button type="button" data-fx-filter="glass" class="fx-filter-btn shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-white/10 text-white/80 transition">✨ Glass</button>
+              <button type="button" data-fx-filter="pink" class="fx-filter-btn shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-white/10 text-white/80 transition">🌸 Pink</button>
+              <button type="button" data-fx-filter="peach" class="fx-filter-btn shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-white/10 text-white/80 transition">🍑 Peach</button>
+              <button type="button" data-fx-filter="warm" class="fx-filter-btn shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-white/10 text-white/80 transition">🌅 Warm</button>
+              <button type="button" data-fx-filter="cool" class="fx-filter-btn shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-white/10 text-white/80 transition">❄️ Cool</button>
+              <button type="button" data-fx-filter="vintage" class="fx-filter-btn shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-white/10 text-white/80 transition">📷 Vintage</button>
+              <button type="button" data-fx-filter="bw" class="fx-filter-btn shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-white/10 text-white/80 transition">🖤 B&amp;W</button>
+              <button type="button" data-fx-filter="dreamy" class="fx-filter-btn shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-white/10 text-white/80 transition">☁️ Dreamy</button>
+            </div>
+
+            <!-- Beauty / Skin Brightening Sliders -->
+            <div class="space-y-1.5 pt-1 border-t border-white/10">
+              <div>
+                <div class="flex justify-between text-[11px] text-white/80">
+                  <span data-i18n="lblBright">🤍 အသားဖြူ / အလင်း</span>
+                  <span id="beautyBrightVal" class="font-bold text-pink-200">100%</span>
+                </div>
+                <input id="beautyBrightSlider" type="range" min="100" max="145" value="100" class="w-full accent-pink-400 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] text-white/80">
+                  <span data-i18n="lblSmooth">🧴 အသားချော (Soft Glow)</span>
+                  <span id="beautySmoothVal" class="font-bold text-pink-200">0</span>
+                </div>
+                <input id="beautySmoothSlider" type="range" min="0" max="10" value="0" class="w-full accent-pink-400 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] text-white/80">
+                  <span data-i18n="lblRosy">🌺 ပါးနီ / ပန်းရောင်အရောင်</span>
+                  <span id="beautyRosyVal" class="font-bold text-pink-200">0%</span>
+                </div>
+                <input id="beautyRosySlider" type="range" min="0" max="35" value="0" class="w-full accent-pink-400 cursor-pointer" />
+              </div>
+            </div>
+
+            <!-- Floating Overlay Effects -->
+            <div class="grid grid-cols-3 gap-1.5 pt-1">
+              <button type="button" data-fx-overlay="none" class="fx-overlay-btn py-1.5 rounded-lg text-[11px] font-bold bg-pink-500 text-white transition">မပါ</button>
+              <button type="button" data-fx-overlay="sparkle" class="fx-overlay-btn py-1.5 rounded-lg text-[11px] font-semibold bg-white/10 text-white/80 transition">✨ Sparkle</button>
+              <button type="button" data-fx-overlay="hearts" class="fx-overlay-btn py-1.5 rounded-lg text-[11px] font-semibold bg-white/10 text-white/80 transition">💕 Hearts</button>
+              <button type="button" data-fx-overlay="sakura" class="fx-overlay-btn py-1.5 rounded-lg text-[11px] font-semibold bg-white/10 text-white/80 transition">🌸 Sakura</button>
+              <button type="button" data-fx-overlay="butterfly" class="fx-overlay-btn py-1.5 rounded-lg text-[11px] font-semibold bg-white/10 text-white/80 transition">🦋 Butterfly</button>
+              <button type="button" data-fx-overlay="stars" class="fx-overlay-btn py-1.5 rounded-lg text-[11px] font-semibold bg-white/10 text-white/80 transition">⭐ Stars</button>
+            </div>
+          </div>
+
+          <!-- Sound / Music Picker (Photo & Poem only — Videos keep their original sound) -->
+          <div id="soundPickerSection" class="rounded-xl bg-white/5 border border-pink-300/20 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-pink-200" data-i18n="lblSoundTitle">🎵 သီချင်း / Sound ရွေးမယ်</label>
+              <button type="button" id="previewSelectedSoundBtn" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-pink-500/35 text-pink-100 border border-pink-400/30">နားထောင် ▶</button>
+            </div>
+            <select id="soundPresetSelect" class="w-full px-3 py-2 rounded-xl bg-[#2a1524] border border-white/15 text-xs text-white focus:outline-none focus:border-pink-400">
+              <option value="none">သီချင်း မထည့်ဘူး (Silent)</option>
+              <option value="musicbox" selected>♪ Music Box · Sweet Love</option>
+              <option value="piano">♪ Soft Piano · Romantic Night</option>
+              <option value="lofi">♪ Dreamy Lo-Fi · Rainy Mood</option>
+              <option value="guitar">♪ Warm Acoustic · Memories</option>
+              <option value="custom">📁 ဖုန်းထဲက သီချင်းဖိုင် (.mp3) တင်မယ်</option>
+            </select>
+            <div id="customAudioWrap" class="hidden space-y-1.5">
+              <label class="flex items-center justify-center w-full py-2 px-3 rounded-xl bg-white/10 border border-dashed border-pink-300/45 text-[11px] text-pink-100 cursor-pointer hover:bg-white/15 transition">
+                <span id="customAudioLabel">🎧 ဖုန်းထဲက သီချင်းဖိုင် ရွေးမယ်</span>
+                <input id="customAudioFileInput" type="file" accept="audio/*" class="hidden" />
+              </label>
+              <input id="customAudioNameInput" type="text" placeholder="သီချင်း နာမည် ရေးထည့်ပါ..." class="w-full px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-white/40 focus:outline-none focus:border-pink-400" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-pink-200/80 mb-1" data-i18n="lblBgColor">နောက်ခံ အရောင်</label>
+            <div class="flex gap-2">
+              <button type="button" data-theme="rose" class="theme-chip w-8 h-8 rounded-full border-2 border-white" style="background: linear-gradient(135deg,#ff6aa2,#9e1b53);"></button>
+              <button type="button" data-theme="violet" class="theme-chip w-8 h-8 rounded-full border-2 border-transparent" style="background: linear-gradient(135deg,#a855f7,#3b0764);"></button>
+              <button type="button" data-theme="sunset" class="theme-chip w-8 h-8 rounded-full border-2 border-transparent" style="background: linear-gradient(135deg,#fb7185,#be123c,#4c0519);"></button>
+              <button type="button" data-theme="night" class="theme-chip w-8 h-8 rounded-full border-2 border-transparent" style="background: linear-gradient(135deg,#312e81,#831843);"></button>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full mt-2 py-3 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-white text-sm font-bold shadow-lg shadow-pink-500/30 active:scale-[0.98] transition">
+            <span data-i18n="submitPostBtn">Feed ထဲ ထည့်မယ် 💖</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Saved Drawer Modal -->
+    <div id="savedModal" class="hidden absolute inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end justify-center">
+      <div class="w-full bg-[#1f121b] text-white rounded-t-3xl p-5 pb-8 border-t border-pink-400/25 max-h-[82dvh] flex flex-col">
+        <div class="w-10 h-1 bg-white/25 rounded-full mx-auto mb-4"></div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-bold text-pink-200" data-i18n="savedTitle">သိမ်းထားတဲ့ အမှတ်တရများ 🔖</h2>
+          <button id="closeSavedModalBtn" type="button" class="text-white/60 hover:text-white text-xl leading-none px-2">&times;</button>
+        </div>
+        <div id="savedList" class="space-y-2.5 overflow-y-auto pr-1 flex-1"></div>
+      </div>
+    </div>
+
+    <!-- Profile (pf) Hub: + Add Button, Website Viewer & GitHub Repo Info -->
+    <div id="profileView" class="hidden absolute inset-0 z-30 bg-[#1a0f17] text-white flex flex-col pb-[64px]">
+      <!-- Compact Profile Header -->
+      <div class="px-4 pt-3 pb-3 bg-gradient-to-r from-[#381529] to-[#24101f] border-b border-pink-400/20 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="pfAvatarCircle" class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-400 to-rose-500 border-2 border-white/70 flex items-center justify-center text-lg shrink-0 shadow overflow-hidden">
+              🎀
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-pink-100 truncate">Ya min Htet · bby</div>
+              <div id="pfUrlLabel" class="text-[10px] text-pink-200/75 truncate">dsgere30-wq/love-site</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="openSettingsBtn" type="button" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-base active:scale-95 transition" aria-label="Settings" title="Settings">
+              ⚙️
+            </button>
+            <button id="openAddModalBtn" type="button" class="flex items-center gap-1 px-3 py-2 rounded-full bg-gradient-to-r from-pink-500 via-rose-400 to-fuchsia-500 text-white text-xs font-bold shadow-lg shadow-pink-500/35 active:scale-95 transition shrink-0" aria-label="အသစ်ထည့်မယ်">
+              <span id="addBtnLockIcon" class="text-[11px] leading-none">🔒</span>
+              <span data-i18n="addBtn">ထည့်မယ်</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mini Stats Row -->
+        <div class="grid grid-cols-4 gap-1.5 mt-3 text-center">
+          <div class="rounded-xl bg-white/10 py-1.5 border border-white/10">
+            <div id="pfPoemCount" class="text-xs font-bold text-pink-200">0</div>
+            <div class="text-[10px] text-white/65" data-i18n="statPoem">ကဗျာ</div>
+          </div>
+          <div class="rounded-xl bg-white/10 py-1.5 border border-white/10">
+            <div id="pfPhotoCount" class="text-xs font-bold text-pink-200">0</div>
+            <div class="text-[10px] text-white/65" data-i18n="statPhoto">ပုံ</div>
+          </div>
+          <div class="rounded-xl bg-white/10 py-1.5 border border-white/10">
+            <div id="pfVideoCount" class="text-xs font-bold text-pink-200">0</div>
+            <div class="text-[10px] text-white/65" data-i18n="statVideo">ဗီဒီယို</div>
+          </div>
+          <button type="button" id="pfSavedOpenBtn" class="rounded-xl bg-white/10 hover:bg-white/20 py-1.5 border border-white/15 transition">
+            <div id="pfSavedCount" class="text-xs font-bold text-pink-200">0</div>
+            <div class="text-[10px] text-white/75" data-i18n="statSaved">သိမ်းထား</div>
+          </button>
+        </div>
+
+        <!-- Sub-tabs inside pf -->
+        <div class="grid grid-cols-2 gap-1.5 mt-3 p-1 rounded-xl bg-black/25">
+          <button type="button" data-pf-tab="site" class="pf-subtab py-1.5 rounded-lg text-xs font-bold bg-pink-500 text-white transition" data-i18n="tabSite">🌐 ဝက်ဘ်ဆိုက်</button>
+          <button type="button" data-pf-tab="github" class="pf-subtab py-1.5 rounded-lg text-xs font-semibold text-white/75 transition" data-i18n="tabGithub">📁 GitHub အချက်အလက်</button>
+        </div>
+      </div>
+
+      <!-- Sub-tab 1: Embedded Website Viewer -->
+      <div id="pfSitePanel" class="flex-1 flex flex-col min-h-0">
+        <div class="px-3 py-1.5 bg-[#24121f] border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+          <button id="togglePfUrlBarBtn" type="button" class="text-[11px] font-semibold text-pink-200 hover:text-white transition">
+            <span data-i18n="pfEditLink">လင့်ခ်ပြင်မယ် ✎</span>
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="pfReloadBtn" type="button" class="text-[11px] font-semibold text-white/75 hover:text-white"><span data-i18n="pfReload">ပြန်ဖွင့်မယ် ↻</span></button>
+            <a id="pfExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-[11px] font-semibold text-pink-300 items-center gap-0.5" title="ဘရောက်ဆာမှာ ဖွင့်မယ်">
+              <span>↗</span>
+            </a>
+          </div>
+        </div>
+
+        <form id="pfUrlForm" class="hidden px-3 py-2.5 bg-[#291423] border-b border-white/10 flex items-center gap-2 shrink-0">
+          <input id="pfUrlInput" type="url" required placeholder="https://dsgere30-wq.github.io/love-site/" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-white/45 focus:outline-none focus:border-pink-400" />
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-xs font-bold text-white shrink-0 transition">
+            ဖွင့်မယ်
+          </button>
+        </form>
+
+        <div class="relative flex-1 bg-[#140b12]">
+          <div id="pfEmptyState" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-pink-500/30 to-rose-500/20 border border-pink-300/30 flex items-center justify-center text-2xl mb-3">
+              🌐
+            </div>
+            <h3 class="text-sm font-bold text-pink-100 mb-1"><span data-i18n="pfEmptyTitle">ကိုယ့်ဝက်ဘ်ဆိုက်ကို ဒီထဲမှာပဲ ကြည့်မယ်</span></h3>
+            <p class="text-xs text-white/70 leading-relaxed max-w-[260px] mb-4">
+              <span data-i18n="pfEmptyDesc">ဝက်ဘ်ဆိုက်လင့်ခ် ထည့်ထားလိုက်ရင် Chrome ထဲ ထွက်စရာမလိုဘဲ ဒီနေရာမှာတင် တန်းကြည့်လို့ရပါတယ်။</span>
+            </p>
+            <button id="pfOpenSetupBtn" type="button" class="px-4 py-2 rounded-full bg-pink-500 text-white text-xs font-bold shadow">
+              <span data-i18n="pfOpenSiteBtn">love-site ဖွင့်ကြည့်မယ် 🌐</span>
+            </button>
+          </div>
+          <iframe id="pfIframe" title="Embedded Website" class="hidden w-full h-full border-0 bg-white" referrerpolicy="no-referrer-when-downgrade" allow="fullscreen; autoplay; clipboard-write; encrypted-media"></iframe>
+        </div>
+
+        <div id="pfNoteBar" class="hidden px-3 py-1.5 bg-[#20101b] border-t border-white/10 text-[10px] text-white/60 shrink-0">
+          <span data-i18n="pfNoteBar">တချို့ဆိုက်တွေက အထဲမှာဖွင့်ခွင့် ပိတ်ထားတတ်ပါတယ် — မပေါ်ရင် ↗ နဲ့ ဖွင့်ပါ။</span>
+        </div>
+      </div>
+
+      <!-- Sub-tab 2: GitHub Repo Info & Quick Actions -->
+      <div id="pfGithubPanel" class="hidden flex-1 overflow-y-auto p-4 space-y-3 bg-[#170c14]">
+        <div class="rounded-2xl bg-white/10 border border-pink-300/20 p-4">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="text-sm font-bold text-pink-100">dsgere30-wq / love-site</div>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 text-[10px] font-semibold border border-emerald-400/30">Public</span>
+          </div>
+          <p class="text-[11px] text-white/70 leading-relaxed mb-3">
+            Branch: <strong class="text-white">main</strong> · လင့်ခ်: <span class="text-pink-200">dsgere30-wq.github.io/love-site</span>
+          </p>
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-black/25 border border-white/10">
+              <span>📄 index.html</span>
+              <a href="https://github.com/dsgere30-wq/love-site/blob/main/index.html" target="_blank" rel="noopener noreferrer" class="text-pink-300 font-semibold">ဖွင့်မယ် ↗</a>
+            </div>
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-black/25 border border-white/10">
+              <span>🖼️ 11.jpg</span>
+              <a href="https://github.com/dsgere30-wq/love-site/blob/main/11.jpg" target="_blank" rel="noopener noreferrer" class="text-pink-300 font-semibold">ဖွင့်မယ် ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <a href="https://github.com/dsgere30-wq/love-site" target="_blank" rel="noopener noreferrer" class="p-3 rounded-2xl bg-white/10 border border-white/10 text-center hover:bg-white/15 transition">
+            <div class="text-lg mb-1">📦</div>
+            <div class="text-xs font-bold text-pink-100" data-i18n="ghRepoTitle">Repo ဖွင့်မယ်</div>
+            <div class="text-[10px] text-white/60" data-i18n="ghRepoSub">ဖိုင်အားလုံးကြည့်</div>
+          </a>
+          <a href="https://github.com/dsgere30-wq/love-site/settings/pages" target="_blank" rel="noopener noreferrer" class="p-3 rounded-2xl bg-white/10 border border-white/10 text-center hover:bg-white/15 transition">
+            <div class="text-lg mb-1">⚙️</div>
+            <div class="text-xs font-bold text-pink-100" data-i18n="ghPagesTitle">Pages ဆက်တင်</div>
+            <div class="text-[10px] text-white/60" data-i18n="ghPagesSub">လင့်ခ်ဖွင့်/စစ်</div>
+          </a>
+          <a href="https://github.com/dsgere30-wq/love-site/upload/main" target="_blank" rel="noopener noreferrer" class="p-3 rounded-2xl bg-white/10 border border-white/10 text-center hover:bg-white/15 transition">
+            <div class="text-lg mb-1">⬆️</div>
+            <div class="text-xs font-bold text-pink-100" data-i18n="ghUploadTitle">ဖိုင်အသစ်တင်</div>
+            <div class="text-[10px] text-white/60" data-i18n="ghUploadSub">ပုံ / HTML တင်</div>
+          </a>
+          <button type="button" id="pfGithubAddBtn" class="p-3 rounded-2xl bg-pink-500/25 border border-pink-400/35 text-center hover:bg-pink-500/35 transition">
+            <div class="text-lg mb-1">➕</div>
+            <div class="text-xs font-bold text-pink-100" data-i18n="ghAddTitle">Video / ကဗျာ</div>
+            <div class="text-[10px] text-pink-100/75" data-i18n="ghAddSub">Feed ထဲ ထည့်မယ်</div>
+          </button>
+        </div>
+
+        <!-- Admin PW Controls -->
+        <div class="rounded-2xl bg-white/10 border border-pink-300/20 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold text-pink-100">🔒 Admin Password</div>
+            <span id="adminStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/15 text-white/80">ပိတ်ထားသည်</span>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="adminToggleLockBtn" class="flex-1 py-2 rounded-xl bg-pink-500/30 hover:bg-pink-500/45 border border-pink-400/30 text-xs font-semibold text-pink-100 transition">
+              ဖွင့်မယ် (PW)
+            </button>
+            <button type="button" id="openChangePwBtn" class="flex-1 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white/90 transition">
+              PW ပြောင်းမယ်
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 text-[11px] text-white/70 leading-relaxed">
+          💡 Video နဲ့ ကဗျာ အသစ်ထည့်တာ၊ ကိုယ့် <strong class="text-pink-200">love-site</strong> ကြည့်တာတွေက ဒီ <strong class="text-pink-200">pf</strong> ထဲမှာတင် အကုန်လုပ်လို့ရပါတယ်။ GitHub က လုံခြုံရေးကြောင့် ဖိုင်ပြင်တဲ့စာမျက်နှာကို App ထဲ embed ပိတ်ထားတတ်လို့ အပေါ်က ခလုတ်တွေက တိုက်ရိုက် GitHub ဖိုင်ဆီ အလွယ်တကူ ပို့ပေးပါတယ်။
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Password Modal -->
+    <div id="pwModal" class="hidden absolute inset-0 z-[55] bg-black/70 backdrop-blur-sm flex items-center justify-center p-5">
+      <div class="w-full max-w-[320px] bg-[#22111d] text-white rounded-3xl p-5 border border-pink-400/30 shadow-2xl">
+        <div class="text-center mb-4">
+          <div class="w-12 h-12 mx-auto mb-2.5 rounded-full bg-pink-500/25 border border-pink-400/35 flex items-center justify-center text-2xl">🔒</div>
+          <h3 class="text-base font-bold text-pink-100" data-i18n="pwTitle">Admin Password ထည့်ပါ</h3>
+          <p class="text-[11px] text-white/65 mt-1" data-i18n="pwSub">Video နဲ့ ကဗျာ အသစ်ထည့်/ဖျက်ဖို့ Password လိုပါတယ်။</p>
+        </div>
+        <form id="pwForm" class="space-y-3">
+          <div class="relative">
+            <input id="pwInput" type="password" inputmode="text" autocomplete="off" placeholder="Password ရိုက်ထည့်ပါ" class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-white/10 border border-white/20 text-sm text-white placeholder-white/40 text-center tracking-widest focus:outline-none focus:border-pink-400" />
+            <button id="togglePwVisBtn" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/60 hover:text-white text-sm" aria-label="Show password">👁</button>
+          </div>
+          <p id="pwErrorMsg" class="hidden text-center text-xs text-rose-300 font-semibold">Password မှားနေပါတယ် ပြန်စမ်းပါ</p>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="cancelPwBtn" type="button" data-i18n="btnClose" class="py-2.5 rounded-xl bg-white/10 text-xs font-semibold text-white/80 hover:bg-white/20 transition">ပိတ်မယ်</button>
+            <button type="submit" data-i18n="btnUnlock" class="py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-xs font-bold text-white shadow-lg shadow-pink-500/30 transition">ဖွင့်မယ်</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Change Admin Password Modal -->
+    <div id="changePwModal" class="hidden absolute inset-0 z-[56] bg-black/70 backdrop-blur-sm flex items-center justify-center p-5">
+      <div class="w-full max-w-[320px] bg-[#22111d] text-white rounded-3xl p-5 border border-pink-400/30 shadow-2xl">
+        <h3 class="text-base font-bold text-pink-100 text-center mb-1" data-i18n="changePwTitle">Password အသစ်ပြောင်းမယ် 🔑</h3>
+        <p class="text-[11px] text-white/65 text-center mb-4">မိမိမှတ်မိလွယ်တဲ့ Password အသစ် ရိုက်ထည့်ပါ။</p>
+        <form id="changePwForm" class="space-y-3">
+          <input id="newPwInput" type="password" required minlength="4" placeholder="Password အသစ် (အနည်းဆုံး 4 လုံး)" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-sm text-white placeholder-white/40 text-center focus:outline-none focus:border-pink-400" />
+          <input id="confirmPwInput" type="password" required minlength="4" placeholder="Password အသစ် ပြန်ရိုက်ပါ" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-sm text-white placeholder-white/40 text-center focus:outline-none focus:border-pink-400" />
+          <p id="changePwErrorMsg" class="hidden text-center text-xs text-rose-300 font-semibold"></p>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="cancelChangePwBtn" type="button" data-i18n="btnClose" class="py-2.5 rounded-xl bg-white/10 text-xs font-semibold text-white/80 hover:bg-white/20 transition">ပိတ်မယ်</button>
+            <button type="submit" data-i18n="btnSave" class="py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-xs font-bold text-white shadow-lg shadow-pink-500/30 transition">သိမ်းမယ်</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Settings Modal (PW, Background, PF Photo, Language) -->
+    <div id="settingsModal" class="hidden absolute inset-0 z-[54] bg-black/70 backdrop-blur-sm flex items-end justify-center">
+      <div class="w-full bg-[#1f121b] text-white rounded-t-3xl p-5 pb-8 border-t border-pink-400/25 max-h-[88dvh] overflow-y-auto space-y-4">
+        <div class="w-10 h-1 bg-white/25 rounded-full mx-auto"></div>
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-pink-200" data-i18n="settingsTitle">⚙️ ဆက်တင်များ (Settings)</h2>
+          <button id="closeSettingsBtn" type="button" class="text-white/60 hover:text-white text-xl leading-none px-2">&times;</button>
+        </div>
+
+        <!-- Language Switcher -->
+        <div class="rounded-2xl bg-white/10 border border-white/10 p-3.5">
+          <div class="text-xs font-bold text-pink-100 mb-2" data-i18n="langLabel">🌐 ဘာသာစကား (Language)</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-lang="my" class="lang-btn py-2 rounded-xl text-xs font-bold bg-pink-500 text-white transition">မြန်မာ</button>
+            <button type="button" data-lang="en" class="lang-btn py-2 rounded-xl text-xs font-semibold bg-white/10 text-white/80 transition">English</button>
+          </div>
+        </div>
+
+        <!-- Profile (pf) Photo -->
+        <div class="rounded-2xl bg-white/10 border border-white/10 p-3.5">
+          <div class="text-xs font-bold text-pink-100 mb-2.5" data-i18n="avatarLabel">🖼️ Profile (pf) ပုံ</div>
+          <div class="flex items-center gap-3">
+            <div id="settingsAvatarPreview" class="w-12 h-12 rounded-full bg-gradient-to-br from-pink-400 to-rose-500 border-2 border-white/70 flex items-center justify-center text-xl overflow-hidden shrink-0">🎀</div>
+            <div class="flex flex-1 gap-2">
+              <label class="flex-1 py-2 px-3 rounded-xl bg-pink-500/80 hover:bg-pink-500 text-center text-xs font-bold text-white cursor-pointer transition">
+                <span data-i18n="choosePhoto">ပုံရွေးမယ်</span>
+                <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button id="resetAvatarBtn" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white/80 transition" data-i18n="resetBtn">မူလ</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Envelope Background -->
+        <div class="rounded-2xl bg-white/10 border border-white/10 p-3.5 space-y-2.5">
+          <div class="text-xs font-bold text-pink-100" data-i18n="bgLabel">🎨 စာအိတ် နောက်ခံ</div>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-bg-preset="pink" class="bg-preset-btn h-10 rounded-xl border-2 border-white" style="background: linear-gradient(180deg,#ffeaf2,#ffd3e5);"></button>
+            <button type="button" data-bg-preset="peach" class="bg-preset-btn h-10 rounded-xl border-2 border-transparent" style="background: linear-gradient(180deg,#fff1e6,#ffd7ba);"></button>
+            <button type="button" data-bg-preset="lavender" class="bg-preset-btn h-10 rounded-xl border-2 border-transparent" style="background: linear-gradient(180deg,#f3e8ff,#e9d5ff);"></button>
+            <button type="button" data-bg-preset="night" class="bg-preset-btn h-10 rounded-xl border-2 border-transparent" style="background: linear-gradient(180deg,#3b1d36,#1a0b19);"></button>
+          </div>
+          <div class="flex gap-2">
+            <label class="flex-1 py-2 px-3 rounded-xl bg-pink-500/35 hover:bg-pink-500/50 border border-pink-400/30 text-center text-xs font-semibold text-pink-100 cursor-pointer transition">
+              <span data-i18n="uploadBg">ဖုန်းထဲက နောက်ခံပုံ ထည့်မယ်</span>
+              <input id="bgFileInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="resetBgBtn" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white/80 transition" data-i18n="resetBtn">မူလ</button>
+          </div>
+        </div>
+
+        <!-- Admin Password Controls inside Settings -->
+        <div class="rounded-2xl bg-white/10 border border-pink-300/20 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold text-pink-100" data-i18n="pwSectionLabel">🔒 Admin Password</div>
+            <span id="settingsAdminBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/15 text-white/80">ပိတ်ထားသည်</span>
+          </div>
+          <div class="flex gap-2">
+            <button id="settingsChangePwBtn" type="button" class="flex-1 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-xs font-bold text-white transition" data-i18n="changePwBtn">PW ပြောင်းမယ် 🔑</button>
+            <button id="settingsLockToggleBtn" type="button" class="flex-1 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white/90 transition">ဖွင့်မယ် (PW)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Self-Contained Original 10-Page Envelope Book + Promise + Marriage Video (Myanmar Only) -->
+    <div id="envBookModal" class="hidden absolute inset-0 z-[57] bg-[#ffe6f0] overflow-y-auto">
+      <div class="sticky top-0 z-20 px-4 py-3 bg-gradient-to-r from-[#ff6da6] to-[#f04684] text-white flex items-center justify-between shadow">
+        <div class="text-sm font-bold">Ya min Htet · bby🎀</div>
+        <button id="closeEnvBookBtn" type="button" class="px-3 py-1 rounded-full bg-white/25 hover:bg-white/35 text-xs font-bold text-white">ပိတ်မယ် ×</button>
+      </div>
+
+      <div class="p-4 pb-10 space-y-4">
+        <!-- Card 1: 10-Page Book -->
+        <div class="rounded-3xl bg-white p-5 shadow-lg border border-pink-200 text-center space-y-4">
+          <div id="envBookIndicator" class="text-sm font-bold text-[#c2185b]">📖 စာမျက်နှာ 1 / 10</div>
+          <div id="envBookContent" class="text-[14.5px] leading-[1.95] text-[#6d1b40] min-h-[140px] flex items-center justify-center px-1"></div>
+          <div class="flex items-center justify-between gap-2.5 pt-1">
+            <button id="envBookPrevBtn" type="button" class="flex-1 py-2.5 px-3 rounded-full bg-[#ffe6f0] text-[#b01e5b] text-xs font-bold active:scale-95 transition">← ရှေ့ရွက်လှန်</button>
+            <button id="envBookNextBtn" type="button" class="flex-1 py-2.5 px-3 rounded-full bg-gradient-to-r from-[#ff649f] to-[#f04684] text-white text-xs font-bold shadow active:scale-95 transition">နောက်ရွက်လှန် →</button>
+          </div>
+        </div>
+
+        <!-- Card 2: Promise Question (Exact Interactive Flow) -->
+        <div id="envPromiseCard" class="hidden rounded-3xl bg-white p-5 shadow-lg border border-pink-200 text-center space-y-3.5">
+          <p class="text-[14px] font-bold leading-relaxed text-[#7d1946]">
+            စာအုပ်ထဲက စာ ၁၀ မျက်နှာလုံး ဖတ်ပြီးပြီဆိုတော့...<br/>
+            ကိုယ့်အပေါ် အမြဲ သစ္စာရှိပါ့မလား? 🥺💕
+          </p>
+          <div id="envPromisePlayArea" class="relative min-h-[124px] flex flex-col gap-2.5 items-center justify-start pt-1 overflow-visible">
+            <button id="envPromiseYesBtn" type="button" class="relative z-10 w-[82%] py-3 rounded-full bg-gradient-to-r from-[#ff5a97] to-[#e91e63] text-white text-sm font-bold shadow-md active:scale-95 transition-all duration-200">
+              သစ္စာရှိပါမယ် 💞
+            </button>
+            <button id="envPromiseNoBtn" type="button" class="w-[82%] py-2.5 rounded-full bg-[#ffe4ee] text-[#b01e5b] text-sm font-bold border border-pink-300 transition-all duration-200">
+              သစ္စာမရှိဘူး 💔😭
+            </button>
+          </div>
+          <!-- Plead / Happy Response Box -->
+          <div id="envPromiseReply" class="hidden mt-2 p-3.5 rounded-2xl bg-[#fff0f6] border border-pink-200 text-[13px] leading-[1.85] text-[#881342]"></div>
+        </div>
+
+        <!-- Card 3: Marriage Promise & Self-Contained Envelope Video -->
+        <div id="envMarriageCard" class="hidden rounded-3xl bg-white p-5 shadow-lg border border-pink-200 text-center space-y-3">
+          <h3 class="text-base font-bold text-[#c2185b] leading-snug">
+            တစ်နေ့ ကိုယ်တို့ လက်ထပ်ကြမယ်နော်<br/>💍 👰‍♀️ 🤵
+          </h3>
+          <p class="text-[13.5px] leading-[1.9] text-[#6d1b40]">
+            အရမ်းချစ်တယ် bby🎀 ... bby🎀 တစ်ယောက်တည်းကိုပဲ သစ္စာရှိရှိ ချစ်ပြီး တစ်နေ့ အတူတူ လက်ထပ်ပေါင်းသင်းသွားမယ်နော် 🥺✨
+          </p>
+
+          <!-- Video player kept strictly inside the envelope -->
+          <div id="envVideoContainer" class="rounded-2xl overflow-hidden bg-zinc-950 border border-pink-200 shadow-inner">
+            <video id="envVideoPlayer" controls playsinline class="hidden w-full max-h-[260px] object-cover"></video>
+            <div id="envVideoPlaceholder" class="p-5 flex flex-col items-center justify-center gap-2 text-pink-200">
+              <div class="text-3xl">🎬</div>
+              <div class="text-xs font-semibold text-white">အမှတ်တရ Video (စာအိတ်အတွင်းသာ)</div>
+              <button id="envVideoAddBtn" type="button" class="mt-1 px-4 py-2 rounded-full bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold cursor-pointer shadow transition">
+                🔒 Video ထည့်မယ် (Admin)
+              </button>
+              <input id="envVideoFileInput" type="file" accept="video/*" class="hidden" />
+              <div class="text-[10px] text-white/60">(Admin Password ဖြင့်သာ ထည့်/ပြောင်းနိုင်ပါသည်)</div>
+            </div>
+          </div>
+
+          <div id="envVideoResetRow" class="hidden flex justify-center">
+            <button id="envVideoReplaceBtn" type="button" class="text-[11px] font-semibold text-pink-600 cursor-pointer underline">
+              🔒 Video ပြောင်းမယ် (Admin)
+            </button>
+            <input id="envVideoReplaceInput" type="file" accept="video/*" class="hidden" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-black/80 text-white text-xs font-semibold backdrop-blur-md shadow-lg whitespace-nowrap"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'bby_love_feed_v2';
+    const PF_URL_KEY = 'bby_profile_site_url_v1';
+    const DEFAULT_SITE_URL = 'https://dsgere30-wq.github.io/love-site/';
+    const ENVELOPES_STORAGE_KEY = 'bby_custom_envelopes_v1';
+    const ADMIN_PW_KEY = 'bby_admin_pw_v1';
+    const DEFAULT_ADMIN_PW = '15.2.2026';
+    const BG_SETTING_KEY = 'bby_custom_bg_v1';
+    const AVATAR_SETTING_KEY = 'bby_custom_avatar_v1';
+    const LANG_SETTING_KEY = 'bby_lang_v1';
+    let currentLang = 'my';
+    let pendingPhotoDataUrl = '';
+    let overlaySize = 16;
+    let overlayX = 50;
+    let overlayY = 50;
+    let videoMode = 'upload';
+    let selectedFxFilter = 'none';
+    let selectedFxOverlay = 'none';
+    let beautyBright = 100;
+    let beautySmooth = 0;
+    let beautyRosy = 0;
+
+    const FX_FILTER_CSS = {
+      none: '',
+      bright: 'brightness(1.18) contrast(0.97) saturate(1.06)',
+      glass: 'brightness(1.14) contrast(1.05) saturate(1.08) blur(0.25px)',
+      pink: 'saturate(1.22) contrast(1.04) brightness(1.06) hue-rotate(-10deg)',
+      peach: 'brightness(1.08) sepia(0.16) saturate(1.24) hue-rotate(-6deg)',
+      warm: 'sepia(0.28) saturate(1.38) brightness(1.05)',
+      cool: 'brightness(1.06) contrast(1.04) saturate(1.1) hue-rotate(14deg)',
+      vintage: 'sepia(0.55) contrast(0.95) brightness(0.94)',
+      bw: 'grayscale(1) contrast(1.12)',
+      dreamy: 'brightness(1.1) contrast(0.92) saturate(1.18) blur(0.4px)'
+    };
+    let pendingVideoObjectUrl = '';
+    let pendingAudioDataUrl = '';
+    let ttStream = null;
+    let ttRecorder = null;
+    let ttRecordedChunks = [];
+    let ttRecTimerId = null;
+    let ttRecSeconds = 0;
+    let ttFacingMode = 'user';
+    let activeAudioCtx = null;
+    let activeAudioEl = null;
+    let activeSynthInterval = null;
+    let playingCardId = null;
+
+    const SOUND_TRACKS = {
+      none: { label: 'Original Sound · Silent', notes: [] },
+      musicbox: { label: 'Music Box · Sweet Love', notes: [523.25, 659.25, 783.99, 659.25, 587.33, 739.99, 880.0, 659.25] },
+      piano: { label: 'Soft Piano · Romantic Night', notes: [261.63, 329.63, 392.0, 493.88, 392.0, 329.63] },
+      lofi: { label: 'Dreamy Lo-Fi · Rainy Mood', notes: [220.0, 261.63, 329.63, 293.66, 246.94, 220.0] },
+      guitar: { label: 'Warm Acoustic · Memories', notes: [196.0, 246.94, 293.66, 392.0, 329.63, 246.94] }
+    };
+    let isAdminUnlocked = false;
+    let pendingAdminAction = null;
+
+    const THEME_GRADIENTS = {
+      rose: 'linear-gradient(160deg, #ff70a6 0%, #c92867 48%, #470d27 100%)',
+      violet: 'linear-gradient(160deg, #b066f9 0%, #6b21a8 52%, #1f0a36 100%)',
+      sunset: 'linear-gradient(160deg, #ff8599 0%, #d42654 48%, #3c0a18 100%)',
+      night: 'linear-gradient(160deg, #3b3186 0%, #7d1e52 52%, #18091e 100%)'
+    };
+
+    const DEFAULT_ITEMS = [
+      {
+        id: 'poem-1',
+        type: 'poem',
+        title: 'ပထမဆုံး အပြုံး',
+        author: 'Ya min Htet · bby',
+        content: 'မိုးရွာတဲ့ ညနေခင်းတိုင်းမှာ\nBby🎀 အပြုံးလေးက နေရောင်လိုပဲ\nစကားလုံးတွေ အများကြီး မလိုပါဘူး\nBby🎀 ရှိနေရုံနဲ့ အရာရာ ပြည့်စုံတယ်။',
+        music: 'Sweet Memories · Piano Loop',
+        theme: 'rose',
+        likes: 128,
+        liked: false,
+        saved: false,
+        custom: false
+      },
+      {
+        id: 'video-1',
+        type: 'video',
+        title: 'Our Favorite Clip',
+        author: 'Ya min Htet · bby',
+        caption: 'ဒီနေရာမှာ ကိုယ်ကြိုက်တဲ့ YouTube Link သို့မဟုတ် MP4 Video ထည့်လို့ရပါတယ်။ (+ ခလုတ်ကို နှိပ်ပြီး အသစ်ထည့်ကြည့်ပါ)',
+        videoUrl: '',
+        music: 'Original Sound · bby🎀',
+        theme: 'night',
+        likes: 256,
+        liked: false,
+        saved: false,
+        custom: false
+      },
+      {
+        id: 'poem-2',
+        type: 'poem',
+        title: 'ညတိုင်း သတိရခြင်း',
+        author: 'Ya min Htet · bby',
+        content: 'ကောင်းကင်ပေါ်က ကြယ်လေးတွေ\nရေတွက်လို့ မကုန်သလိုပဲ\nBby🎀 ကို လွမ်းတဲ့ စိတ်လေးကလည်း\nနေ့တိုင်း ပိုပိုတိုးနေဆဲပါ Bby🎀။',
+        music: 'Soft Rain & Lo-Fi · Night',
+        theme: 'violet',
+        likes: 184,
+        liked: false,
+        saved: false,
+        custom: false
+      },
+      {
+        id: 'poem-3',
+        type: 'poem',
+        title: 'အနာဂတ် နေ့ရက်များ',
+        author: 'Ya min Htet · bby',
+        content: 'ဘယ်လောက်ပဲ ခရီးဝေးပါစေ\nBby🎀 လက်လေးကို ကိုင်ထားရင်\nနေ့သစ်တိုင်းဟာ ပျော်စရာချည်းပဲ\nအမြဲတမ်း အတူရှိချင်တယ်။',
+        music: 'Warm Heartbeat · Acoustic',
+        theme: 'sunset',
+        likes: 215,
+        liked: false,
+        saved: false,
+        custom: false
+      }
+    ];
+
+    let items = loadItems();
+    let currentFilter = 'all';
+    let addType = 'poem';
+    let selectedTheme = 'rose';
+    let envelopeOpen = false;
+    let lastTapTime = 0;
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+    }
+
+    function saveItems() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (e) {}
+      if (window.bbyCloudSync && typeof window.bbyCloudSync.syncItems === 'function') {
+        window.bbyCloudSync.syncItems(items);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add('hidden'), 2000);
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return '';
+      try {
+        const u = new URL(url);
+        if (u.hostname.includes('youtu.be')) {
+          return u.pathname.replace('/', '').trim();
+        }
+        if (u.hostname.includes('youtube.com')) {
+          if (u.pathname.startsWith('/shorts/')) {
+            return u.pathname.split('/shorts/')[1].split('/')[0];
+          }
+          if (u.pathname.startsWith('/embed/')) {
+            return u.pathname.split('/embed/')[1].split('/')[0];
+          }
+          return u.searchParams.get('v') || '';
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getFilteredItems() {
+      if (currentFilter === 'all') return items;
+      return items.filter(it => it.type === currentFilter);
+    }
+
+    function renderFeed() {
+      const container = document.getElementById('dynamicFeedContainer');
+      const visible = getFilteredItems();
+
+      if (visible.length === 0) {
+        container.innerHTML = `
+          <section class="snap-screen flex flex-col items-center justify-center p-8 text-center text-white" style="background:${THEME_GRADIENTS.night}">
+            <div class="text-5xl mb-3">💌</div>
+            <p class="text-base font-semibold mb-2">ဒီအမျိုးအစားထဲမှာ အသစ်မရှိသေးပါဘူး</p>
+            <p class="text-xs text-white/75 mb-5">အောက်ခြေက + ခလုတ်ကို နှိပ်ပြီး ထည့်လို့ရပါတယ်။</p>
+            <button type="button" onclick="openAddModal()" class="px-5 py-2.5 rounded-full bg-pink-500 text-sm font-bold shadow">အသစ်ထည့်မယ် +</button>
+          </section>
+        `;
+        return;
+      }
+
+      container.innerHTML = visible.map((item, idx) => {
+        const bg = THEME_GRADIENTS[item.theme] || THEME_GRADIENTS.rose;
+        const likeColor = item.liked ? '#ff4d88' : '#ffffff';
+        const saveColor = item.saved ? '#ffd166' : '#ffffff';
+
+        let centerMedia = '';
+        if (item.type === 'poem') {
+          centerMedia = `
+            <div class="w-full max-w-[348px] poem-card-glass rounded-3xl px-4 py-5 text-center text-white">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[11px] font-semibold tracking-wide mb-3">
+                <span>📖</span><span>${currentLang === 'en' ? 'Poem' : 'ကဗျာ'}</span>
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold mb-3.5 text-pink-100 leading-snug">${escapeHtml(item.title)}</h3>
+              <p class="text-[14px] sm:text-[15px] leading-[1.95] whitespace-pre-line font-medium text-white/95">${escapeHtml(item.content)}</p>
+              <div class="mt-4 pt-3 border-t border-white/15 text-xs text-pink-100/80 font-semibold">— ${escapeHtml(item.author)} 🎀</div>
+            </div>
+          `;
+        } else if (item.type === 'photo') {
+          const fSize = Number(item.overlaySize) || 16;
+          const posX = typeof item.overlayX === 'number' ? item.overlayX : 50;
+          const posY = typeof item.overlayY === 'number' ? item.overlayY : (item.overlayPos === 'top' ? 16 : item.overlayPos === 'bottom' ? 84 : 50);
+          centerMedia = `
+            <div class="w-full max-w-[332px] flex flex-col gap-2.5">
+              <div class="relative w-full rounded-2xl overflow-hidden shadow-2xl border border-white/25 bg-black/40 max-h-[56dvh]">
+                ${item.photoUrl
+                  ? `<img src="${escapeHtml(item.photoUrl)}" alt="${escapeHtml(item.title)}" class="w-full max-h-[56dvh] object-cover block" style="filter:${buildMediaFilterStyle(item.fxFilter, item.beautyBright, item.beautySmooth)};" />${renderBeautyTintHtml(item.beautyRosy)}${renderFxOverlayHtml(item.fxOverlay)}`
+                  : `<div class="h-56 flex items-center justify-center text-4xl bg-white/10">🖼️</div>`
+                }
+                ${item.overlayText
+                  ? `<div class="absolute max-w-[92%] px-3.5 py-1.5 rounded-xl bg-black/55 backdrop-blur-sm text-white text-center font-bold leading-snug shadow-lg border border-white/15" style="left:${posX}%;top:${posY}%;transform:translate(-50%,-50%);font-size:${fSize}px;">${escapeHtml(item.overlayText)}</div>`
+                  : ''
+                }
+              </div>
+              <div class="poem-card-glass rounded-2xl px-4 py-2.5 text-left text-white">
+                <div class="flex items-center gap-1.5 text-[10px] font-semibold text-pink-200 mb-0.5">
+                  <span>🖼️</span><span>${escapeHtml(item.title)}</span>
+                </div>
+                ${item.caption ? `<p class="text-xs sm:text-sm leading-relaxed text-white/95 whitespace-pre-line">${escapeHtml(item.caption)}</p>` : ''}
+              </div>
+            </div>
+          `;
+        } else {
+          const ytId = extractYouTubeId(item.videoUrl);
+          if (ytId) {
+            centerMedia = `
+              <div class="w-full max-w-[360px] rounded-2xl overflow-hidden shadow-2xl border border-white/20 bg-black aspect-[9/16] max-h-[60dvh]">
+                <iframe
+                  src="https://www.youtube.com/embed/${escapeHtml(ytId)}?rel=0&modestbranding=1"
+                  class="w-full h-full border-0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                  loading="lazy">
+                </iframe>
+              </div>
+            `;
+          } else if (item.videoUrl && (item.videoUrl.startsWith('blob:') || item.videoUrl.startsWith('data:video/') || item.videoUrl.match(/\.(mp4|webm|mov)(\?.*)?$/i))) {
+            centerMedia = `
+              <div class="w-full max-w-[360px] rounded-2xl overflow-hidden shadow-2xl border border-white/20 bg-black max-h-[60dvh]">
+                <div class="relative"><video src="${escapeHtml(item.videoUrl)}" controls playsinline loop class="w-full max-h-[60dvh] object-cover" style="filter:${buildMediaFilterStyle(item.fxFilter, item.beautyBright, item.beautySmooth)};"></video>${renderBeautyTintHtml(item.beautyRosy)}${renderFxOverlayHtml(item.fxOverlay)}</div>
+              </div>
+            `;
+          } else {
+            centerMedia = `
+              <div class="w-full max-w-[320px] poem-card-glass rounded-3xl p-6 text-center text-white">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-pink-500/35 border border-white/30 flex items-center justify-center text-3xl shadow-inner">🎬</div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[11px] font-semibold mb-3">ဗီဒီယို Slot</div>
+                <h3 class="text-lg font-bold mb-2">${escapeHtml(item.title)}</h3>
+                <p class="text-xs leading-relaxed text-white/85 mb-4">${escapeHtml(item.caption || '')}</p>
+                <button type="button" onclick="openAddModal('video')" class="px-4 py-2 rounded-full bg-pink-500 hover:bg-pink-600 text-xs font-bold shadow transition">
+                  Video အသစ်ထည့်မယ် +
+                </button>
+              </div>
+            `;
+          }
+        }
+
+        return `
+          <section class="snap-screen feed-card flex flex-col items-center justify-center px-4 pt-12 pb-24" data-id="${escapeHtml(item.id)}" style="background: ${bg};">
+            <!-- Subtle decorative orbs -->
+            <div class="pointer-events-none absolute -top-16 -right-12 w-52 h-52 rounded-full bg-white/10 blur-2xl"></div>
+            <div class="pointer-events-none absolute bottom-16 -left-12 w-48 h-48 rounded-full bg-pink-300/15 blur-2xl"></div>
+
+            <!-- Center Content -->
+            <div class="relative z-10 w-full flex flex-col items-center justify-center pr-11">
+              ${centerMedia}
+            </div>
+
+            <!-- TikTok-style Right Action Rail -->
+            <div class="absolute right-3 bottom-24 z-20 flex flex-col items-center gap-4">
+              <div class="feed-rail-avatar w-11 h-11 rounded-full bg-gradient-to-br from-pink-300 to-rose-500 border-2 border-white shadow-lg flex items-center justify-center text-lg overflow-hidden">
+                ${getAvatarHtml()}
+              </div>
+
+              <button type="button" class="rail-btn" data-action="like" data-id="${escapeHtml(item.id)}" aria-label="Like">
+                <span class="rail-icon">
+                  <svg class="w-6 h-6" fill="${item.liked ? likeColor : 'none'}" stroke="${likeColor}" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                  </svg>
+                </span>
+                <span class="text-[11px] font-semibold">${item.likes}</span>
+              </button>
+
+              <button type="button" class="rail-btn" data-action="save" data-id="${escapeHtml(item.id)}" aria-label="Save">
+                <span class="rail-icon">
+                  <svg class="w-5 h-5" fill="${item.saved ? saveColor : 'none'}" stroke="${saveColor}" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                  </svg>
+                </span>
+                <span class="text-[11px] font-semibold">${item.saved ? (currentLang === 'en' ? 'Saved' : 'သိမ်းပြီး') : (currentLang === 'en' ? 'Save' : 'သိမ်းမယ်')}</span>
+              </button>
+
+              <button type="button" class="rail-btn" data-action="share" data-id="${escapeHtml(item.id)}" aria-label="Copy">
+                <span class="rail-icon">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                  </svg>
+                </span>
+                <span class="text-[11px] font-semibold">${currentLang === 'en' ? 'Copy' : 'ကူးမယ်'}</span>
+              </button>
+
+              ${item.custom ? `
+                <button type="button" class="rail-btn" data-action="delete" data-id="${escapeHtml(item.id)}" aria-label="Delete">
+                  <span class="rail-icon bg-red-500/35 border-red-300/30">
+                    <svg class="w-5 h-5" fill="none" stroke="#fecaca" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                  </span>
+                  <span class="text-[11px] font-semibold text-red-100">${currentLang === 'en' ? 'Delete' : 'ဖျက်မယ်'}</span>
+                </button>
+              ` : ''}
+
+              <!-- Clickable spinning music disc (Play / Mute card sound) -->
+              <button type="button" data-action="sound" data-id="${escapeHtml(item.id)}" class="w-10 h-10 mt-1 rounded-full bg-zinc-900 border-[3px] ${playingCardId === item.id ? 'border-pink-400 spin-disc' : 'border-zinc-700'} flex items-center justify-center shadow-lg transition" aria-label="Play sound">
+                <div class="w-4 h-4 rounded-full ${playingCardId === item.id ? 'bg-pink-400' : 'bg-pink-200/70'} flex items-center justify-center text-[8px] text-black font-bold">${playingCardId === item.id ? '❚❚' : '♪'}</div>
+              </button>
+            </div>
+
+            <!-- Bottom Left Caption / Metadata -->
+            <div class="absolute left-4 right-20 bottom-[78px] z-20 text-white pointer-events-none">
+              <div class="text-sm font-bold drop-shadow">@${escapeHtml(item.author)} · <span class="text-pink-200 text-xs font-medium">${idx + 1}/${visible.length}</span></div>
+              ${item.type === 'video' ? `<div class="text-xs text-white/90 mt-1 line-clamp-2 drop-shadow">${escapeHtml(item.caption || item.title)}</div>` : ''}
+              <div class="flex items-center gap-1.5 mt-1.5 text-[11px] text-white/85">
+                <span>♪</span>
+                <span class="truncate">${escapeHtml(item.music)}</span>
+              </div>
+            </div>
+          </section>
+        `;
+      }).join('');
+      if (document.getElementById('pfPoemCount')) updateProfileStats();
+    }
+
+    function toggleEnvelope(forceOpen) {
+      envelopeOpen = typeof forceOpen === 'boolean' ? forceOpen : !envelopeOpen;
+      const box = document.getElementById('envelopeBox');
+      const label = document.getElementById('openBtnLabel');
+      box.classList.toggle('is-open', envelopeOpen);
+      const dict = (typeof I18N !== 'undefined' && I18N[currentLang]) || null;
+      label.textContent = envelopeOpen ? (dict ? dict.closeEnv : 'စာအိတ် ပြန်ပိတ်မယ် 🎀') : (dict ? dict.openEnv : 'စာအိတ် ဖွင့်မယ် 💌');
+    }
+
+    function scrollToFirstFeedItem() {
+      const scroller = document.getElementById('feedScroller');
+      scroller.scrollTo({ top: scroller.clientHeight, behavior: 'smooth' });
+    }
+
+    function scrollToEnvelope() {
+      const scroller = document.getElementById('feedScroller');
+      scroller.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-tab').forEach(btn => {
+        const active = btn.dataset.filter === filter;
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('border-b-2', active);
+        btn.classList.toggle('border-pink-400', active);
+        btn.classList.toggle('text-white/75', !active);
+        btn.classList.toggle('font-medium', !active);
+      });
+      renderFeed();
+    updateAdminUI();
+    try { currentLang = localStorage.getItem(LANG_SETTING_KEY) || 'my'; } catch (e) {}
+    applyLanguage(currentLang);
+    applyAvatar();
+    applyBackground(loadSavedBg());
+      scrollToFirstFeedItem();
+    }
+
+    function getAdminPw() {
+      try { return localStorage.getItem(ADMIN_PW_KEY) || DEFAULT_ADMIN_PW; } catch (e) { return DEFAULT_ADMIN_PW; }
+    }
+
+    function setAdminPw(pw) {
+      try { localStorage.setItem(ADMIN_PW_KEY, pw); } catch (e) {}
+      if (window.bbyCloudSync && typeof window.bbyCloudSync.syncSetting === 'function') {
+        window.bbyCloudSync.syncSetting('adminPw', pw);
+      }
+    }
+
+    function updateAdminUI() {
+      const dict = (typeof I18N !== 'undefined' && I18N[currentLang]) || null;
+      const icon = document.getElementById('addBtnLockIcon');
+      const badges = [document.getElementById('adminStatusBadge'), document.getElementById('settingsAdminBadge')];
+      const toggles = [document.getElementById('adminToggleLockBtn'), document.getElementById('settingsLockToggleBtn')];
+      if (icon) icon.textContent = isAdminUnlocked ? '＋' : '🔒';
+      badges.forEach(badge => {
+        if (!badge) return;
+        badge.textContent = isAdminUnlocked ? (dict ? dict.unlockedText : 'ဖွင့်ထားသည်') : (dict ? dict.lockedText : 'ပိတ်ထားသည်');
+        badge.className = isAdminUnlocked
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/25 text-emerald-200 border border-emerald-400/30'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/15 text-white/80';
+      });
+      toggles.forEach(toggleBtn => {
+        if (!toggleBtn) return;
+        toggleBtn.textContent = isAdminUnlocked ? (dict ? dict.lockAction : 'ပြန်ပိတ်မယ် 🔒') : (dict ? dict.unlockAction : 'ဖွင့်မယ် (PW)');
+      });
+    }
+
+    function requireAdmin(callback) {
+      if (isAdminUnlocked) {
+        callback();
+        return;
+      }
+      pendingAdminAction = callback;
+      document.getElementById('pwInput').value = '';
+      document.getElementById('pwInput').type = 'password';
+      document.getElementById('pwErrorMsg').classList.add('hidden');
+      document.getElementById('pwModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('pwInput').focus(), 60);
+    }
+
+    function openAddModal(defaultType) {
+      requireAdmin(() => {
+        if (defaultType) setAddType(defaultType);
+        document.getElementById('addModal').classList.remove('hidden');
+      });
+    }
+
+    function closeAddModal() {
+      document.getElementById('addModal').classList.add('hidden');
+    }
+
+    function setAddType(type) {
+      addType = type;
+      document.querySelectorAll('.add-type-btn').forEach(btn => {
+        const active = btn.dataset.addType === type;
+        btn.classList.toggle('bg-pink-500', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-white/75', !active);
+      });
+      document.getElementById('envelopeFields').classList.toggle('hidden', type !== 'envelope');
+      document.getElementById('poemFields').classList.toggle('hidden', type !== 'poem');
+      document.getElementById('photoFields').classList.toggle('hidden', type !== 'photo');
+      document.getElementById('videoFields').classList.toggle('hidden', type !== 'video');
+      document.getElementById('soundPickerSection').classList.toggle('hidden', type === 'video' || type === 'envelope');
+      if (type === 'video') stopAllAudio();
+    }
+
+    function renderSavedList() {
+      const list = document.getElementById('savedList');
+      const saved = items.filter(it => it.saved);
+      if (saved.length === 0) {
+        list.innerHTML = `<div class="py-10 text-center text-white/60 text-sm">သိမ်းထားတာ မရှိသေးပါဘူး။ Bookmark ခလုတ်လေး နှိပ်ပြီး သိမ်းနိုင်ပါတယ်။</div>`;
+        return;
+      }
+      list.innerHTML = saved.map(it => `
+        <div class="p-3 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wide text-pink-300 font-semibold">${it.type === 'poem' ? '📖 ကဗျာ' : (it.type === 'photo' ? '🖼️ ပုံ' : '🎬 ဗီဒီယို')}</div>
+            <div class="text-sm font-bold truncate">${escapeHtml(it.title)}</div>
+          </div>
+          <button type="button" class="px-3 py-1.5 rounded-full bg-pink-500/80 text-xs font-semibold shrink-0" data-jump-id="${escapeHtml(it.id)}">ကြည့်မယ်</button>
+        </div>
+      `).join('');
+    }
+
+    function spawnHeart(x, y) {
+      const h = document.createElement('div');
+      h.className = 'tap-heart';
+      h.textContent = '💖';
+      h.style.left = x + 'px';
+      h.style.top = y + 'px';
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 820);
+    }
+
+    function toggleLike(id, forceLike) {
+      const item = items.find(it => it.id === id);
+      if (!item) return;
+      if (forceLike && item.liked) return;
+      item.liked = forceLike ? true : !item.liked;
+      item.likes += item.liked ? 1 : -1;
+      if (item.likes < 0) item.likes = 0;
+      saveItems();
+      renderFeed();
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('ကူးယူပြီးပါပြီ 📋')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('ကူးယူပြီးပါပြီ 📋');
+      } catch (e) {
+        showToast('ကူးယူလို့ မရပါ');
+      }
+      ta.remove();
+    }
+
+    // Event bindings
+    document.getElementById('envelopeBox').addEventListener('click', () => toggleEnvelope());
+    document.getElementById('openEnvelopeBtn').addEventListener('click', () => toggleEnvelope());
+    const ENV_BOOK_PAGES = [
+      'bby🎀 ရေ...ကိုယ် bby🎀 ကို အရမ်းချစ်တယ်ကွာ 💗✨ ဘယ်အရာနဲ့မှ မလဲနိုင်အောင် ချစ်မိသွားတာပါ။ တစ်နေ့တစ်ခြား bby🎀 ကို ချစ်တဲ့စိတ်တွေက ပိုပိုပြီး နက်ရှိုင်းလာတယ်။ ကိုယ့်ရဲ့ရင်ထဲမှာ bby🎀 တစ်ယောက်တည်းပဲ နေရာယူထားတာပါ 💕🌸',
+      'bby🎀 က ကိုယ့်ဘဝရဲ့ အလှဆုံး အရာလေးပါပဲ ✨🎀 ပျော်တဲ့အချိန်ပဲဖြစ်ဖြစ်၊ ဝမ်းနည်းစိတ်ညစ်တဲ့အချိန်ပဲဖြစ်ဖြစ် bby🎀 ကိုပဲ ကိုယ်အမြဲ ဂရုစိုက်ချင်တယ်။ အမြဲ တန်ဖိုးထားပြီး ချစ်ပေးချင်တယ် 💗🥺',
+      'bby🎀 ကို ခဏလေး မမြင်ရ၊ စကားမပြောရရင်တောင် ကိုယ် အရမ်းလွမ်းနေတတ်တယ် 🥺💗 ဖုန်းလေး မကိုင်မိတဲ့ ခဏလေးမှာတောင် ဘာလုပ်နေလဲ၊ နေကောင်းလားလို့ စိတ်ပူပြီး လွမ်းနေမိတာပါ 💕💌',
+      'bby🎀 ပြုံးနေတဲ့ အချိန်တိုင်းက ကိုယ့်အတွက် အပျော်ဆုံးပါပဲ 🌸💗 အမြဲတမ်း ပျော်ရွှင်နေစေချင်ပြီး ကိုယ့်ဘေးနားမှာပဲ အမြဲ ရှိနေပေးပါနော် bby🎀 ✨',
+      'ကိုယ် အရမ်းသဝန်တိုတယ် bby🎀 ... ဘယ်သူနဲ့မှ အရောတဝင် မနေနဲ့ကွာ 😤🎀 ကိုယ် စိတ်ပူပြီး သဝန်တိုလွန်းလို့ပါ။ bby🎀 ပြုံးတာ၊ စကားပြောတာကအစ ကိုယ်တစ်ယောက်တည်းအတွက်ပဲ ဖြစ်စေချင်တာပါ ❤️😤',
+      'အခက်အခဲတွေ ဘယ်လောက်ပဲ ရှိပါစေ၊ bby🎀 လက်လေးကို ဘယ်တော့မှ မလွှတ်ဘူး 💕🤝 အမြဲတမ်း အတူတူ ရင်ဆိုင်ကျော်ဖြတ်သွားမယ်နော် bby🎀 ✨',
+      'bby🎀 ဘယ်သွားသွား၊ ဘာလုပ်လုပ် ကိုယ်တစ်ယောက်တည်းကိုပဲ ဦးစားပေးစေချင်တယ် 💕🔒 ကိုယ်တို့နှစ်ယောက်ကြားမှာ ဘယ်သူ့မှ ကြားမဝင်လာစေချင်ဘူး။ bby🎀 က ကိုယ်တစ်ယောက်တည်းရဲ့ bby🎀 ပါပဲ 🎀💗',
+      'ကိုယ်တို့ကြားမှာ သစ္စာတရားက အရေးအကြီးဆုံးပဲ 🤝💖 ကိုယ်က bby🎀 ကို ဘယ်တော့မှ မဖောက်ပြန်သလို bby🎀 ကလည်း ဘယ်တော့မှ မဖောက်ပြန်စေချင်ဘူး။ ယုံကြည်မှုနဲ့ သစ္စာတရားကို အမြဲ ထိန်းသိမ်းသွားရအောင်နော် ✨💍',
+      'စိတ်ကောက်ရင်လည်း ကိုယ် ချော့ပေးမှာပါ bby🎀 🥺 စိတ်ဆိုးစိတ်ကောက်ပြီး ထားမသွားပါနဲ့နော်။ ကိုယ့်အပေါ်ပဲ သစ္စာရှိရှိနဲ့ ချစ်ပေးပါ၊ ကိုယ်ကလည်း တစ်သက်လုံး bby🎀 ကိုပဲ ချစ်သွားမှာပါ 💗🌸',
+      'သစ္စာရှိရှိနဲ့ တစ်သက်လုံး အတူရှိသွားမယ်ဆိုရင် အောက်က မေးခွန်းလေးကို ဖြေပေးပါဦးနော် bby🎀 💍✨ ကိုယ့်ရင်ထဲက စကားတွေ အကုန် ဖတ်ပြီးပြီဆိုတော့ ကိုယ့်အပေါ် ဘယ်လို ခံစားရလဲ ဖြေပေးပါဦး 💖🥺'
+    ];
+
+    const ENV_PLEAD_MSGS = [
+      { title: 'ရင်ထဲ အသည်းခံစား 🎀 (10)', text: 'bby🎀 မရှိရင် ကိုယ် ဘယ်လို ရှေ့ဆက်ရလဲ မသိတော့ဘူး 💔😭 ချော့နေရင်း ကိုယ့် မစွန့်ပစ်ပါနဲ့ သစ္စာရှိပေးပါနော် bby🎀 🥺🙏' },
+      { title: 'ရင်တွင်း အသနားခံစာ 💗 (14)', text: 'သစ္စာ မလျော့ပါနဲ့ bby🎀 ကိုယ့်ကို ချစ်ပြီး သစ္စာရှိပေးပါဦး 🙏💖 စိတ်ဆိုးပါနဲ့တော့နော် ကိုယ် တောင်းပန်ပါတယ် ✨' },
+      { title: 'ရင်တွင်း အသနားခံစာ 💗 (29)', text: 'ကိုယ် ဘာမှ မလိုချင်ပါဘူး bby🎀 ကိုယ့်ကို ချစ်ပြီး သစ္စာရှိပေးရင် ရပါပြီ 🙏💖 စိတ်ဆိုးပါနဲ့တော့နော် ကိုယ် တောင်းပန်ပါတယ် ✨' }
+    ];
+
+    let envBookPage = 1;
+    let envNoCount = 0;
+
+    function showEnvBookPage(num) {
+      envBookPage = Math.max(1, Math.min(10, num));
+      document.getElementById('envBookIndicator').textContent = `📖 စာမျက်နှာ ${envBookPage} / 10`;
+      document.getElementById('envBookContent').textContent = ENV_BOOK_PAGES[envBookPage - 1];
+      document.getElementById('envBookPrevBtn').style.opacity = envBookPage === 1 ? '0.45' : '1';
+      document.getElementById('envBookNextBtn').textContent = envBookPage === 10 ? 'မေးခွန်းဆီ သွားမယ် ↓' : 'နောက်ရွက်လှန် →';
+    }
+
+    function spawnEmojiRain(emoji, count) {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'cry-drop';
+        el.textContent = emoji;
+        el.style.left = (Math.random() * 94 + 2) + 'vw';
+        el.style.fontSize = (24 + Math.random() * 18) + 'px';
+        el.style.animationDuration = (1.8 + Math.random() * 1.4) + 's';
+        el.style.animationDelay = (Math.random() * 0.45) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3800);
+      }
+    }
+
+    document.getElementById('openEnvBookBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      showEnvBookPage(1);
+      envNoCount = 0;
+      document.getElementById('envPromiseCard').classList.add('hidden');
+      document.getElementById('envMarriageCard').classList.add('hidden');
+      document.getElementById('envPromiseReply').classList.add('hidden');
+      const noBtn = document.getElementById('envPromiseNoBtn');
+      noBtn.style.position = '';
+      noBtn.style.left = '';
+      noBtn.style.top = '';
+      noBtn.style.transform = '';
+      noBtn.style.width = '';
+      noBtn.classList.remove('hidden');
+      document.getElementById('envBookModal').classList.remove('hidden');
+    });
+    document.getElementById('closeEnvBookBtn').addEventListener('click', () => {
+      document.getElementById('envBookModal').classList.add('hidden');
+    });
+    document.getElementById('envBookPrevBtn').addEventListener('click', () => showEnvBookPage(envBookPage - 1));
+    document.getElementById('envBookNextBtn').addEventListener('click', () => {
+      if (envBookPage === 10) {
+        const pCard = document.getElementById('envPromiseCard');
+        pCard.classList.remove('hidden');
+        setTimeout(() => pCard.scrollIntoView({ behavior: 'smooth' }), 60);
+      } else {
+        showEnvBookPage(envBookPage + 1);
+      }
+    });
+
+    document.getElementById('envPromiseYesBtn').addEventListener('click', () => {
+      spawnEmojiRain('💖', 28);
+      const reply = document.getElementById('envPromiseReply');
+      reply.innerHTML = '<div class="font-bold text-[#c2185b] mb-1">ကျေးဇူးအများကြီးတင်တယ် bby🎀 💞</div><div>အမြဲတမ်း သစ္စာရှိရှိနဲ့ ချစ်သွားကြမယ်နော် 💍✨</div>';
+      reply.classList.remove('hidden');
+      document.getElementById('envPromiseNoBtn').classList.add('hidden');
+      const mCard = document.getElementById('envMarriageCard');
+      mCard.classList.remove('hidden');
+      setTimeout(() => {
+        mCard.scrollIntoView({ behavior: 'smooth' });
+      }, 280);
+    });
+
+    document.getElementById('envPromiseNoBtn').addEventListener('click', () => {
+      // Shower mixed crying/pleading emojis
+      spawnEmojiRain('😭', 14);
+      spawnEmojiRain('🥺', 10);
+      spawnEmojiRain('💔', 8);
+
+      // Show rotating apology / pleading message
+      const msg = ENV_PLEAD_MSGS[envNoCount % ENV_PLEAD_MSGS.length];
+      envNoCount++;
+      const reply = document.getElementById('envPromiseReply');
+      reply.innerHTML = `<div class="font-bold text-[#d81b60] mb-1">${msg.title}</div><div>${msg.text}</div>`;
+      reply.classList.remove('hidden');
+
+      // Make the "သစ္စာမရှိဘူး 💔😭" button playfully run away inside the card
+      const noBtn = document.getElementById('envPromiseNoBtn');
+      const area = document.getElementById('envPromisePlayArea');
+      const maxX = Math.max(20, area.clientWidth - 150);
+      const randX = Math.floor(Math.random() * maxX);
+      const randY = Math.floor(54 + Math.random() * 52);
+      const shrinkScale = Math.max(0.76, 1 - envNoCount * 0.04);
+      noBtn.style.position = 'absolute';
+      noBtn.style.width = 'auto';
+      noBtn.style.paddingLeft = '16px';
+      noBtn.style.paddingRight = '16px';
+      noBtn.style.left = randX + 'px';
+      noBtn.style.top = randY + 'px';
+      noBtn.style.transform = `scale(${shrinkScale.toFixed(2)})`;
+    });
+
+    function loadEnvVideoFile(file) {
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const player = document.getElementById('envVideoPlayer');
+      player.src = url;
+      player.classList.remove('hidden');
+      document.getElementById('envVideoPlaceholder').classList.add('hidden');
+      document.getElementById('envVideoResetRow').classList.remove('hidden');
+      showToast('စာအိတ်ထဲ Video ထည့်ပြီးပါပြီ 🎬');
+    }
+
+    document.getElementById('envVideoAddBtn').addEventListener('click', () => {
+      requireAdmin(() => {
+        document.getElementById('envVideoFileInput').click();
+      });
+    });
+    document.getElementById('envVideoReplaceBtn').addEventListener('click', () => {
+      requireAdmin(() => {
+        document.getElementById('envVideoReplaceInput').click();
+      });
+    });
+    document.getElementById('envVideoFileInput').addEventListener('change', (e) => loadEnvVideoFile(e.target.files && e.target.files[0]));
+    document.getElementById('envVideoReplaceInput').addEventListener('change', (e) => loadEnvVideoFile(e.target.files && e.target.files[0]));
+
+    // Scroller top bar & active nav update    // Scroller top bar & active nav update
+    const scroller = document.getElementById('feedScroller');
+
+    // Filter tabs
+    document.querySelectorAll('.filter-tab').forEach(btn => {
+      btn.addEventListener('click', () => setFilter(btn.dataset.filter));
+    });
+
+    // Profile (pf) in-app website viewer helpers
+    function loadSavedSiteUrl() {
+      try { return localStorage.getItem(PF_URL_KEY) || DEFAULT_SITE_URL; } catch (e) { return DEFAULT_SITE_URL; }
+    }
+
+    function saveSiteUrl(url) {
+      try { localStorage.setItem(PF_URL_KEY, url); } catch (e) {}
+    }
+
+    function setActiveNav(targetNav) {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === targetNav;
+        btn.classList.toggle('text-pink-400', active);
+        btn.classList.toggle('text-white/70', !active);
+      });
+    }
+
+    function applyProfileSite(url) {
+      const iframe = document.getElementById('pfIframe');
+      const empty = document.getElementById('pfEmptyState');
+      const noteBar = document.getElementById('pfNoteBar');
+      const label = document.getElementById('pfUrlLabel');
+      const ext = document.getElementById('pfExternalLink');
+      const input = document.getElementById('pfUrlInput');
+
+      input.value = url;
+      if (url && /^https?:\/\//i.test(url)) {
+        label.textContent = url.replace(/^https?:\/\//i, '');
+        iframe.src = url;
+        iframe.classList.remove('hidden');
+        empty.classList.add('hidden');
+        noteBar.classList.remove('hidden');
+        ext.href = url;
+        ext.classList.remove('hidden');
+        ext.classList.add('flex');
+      } else {
+        label.textContent = 'ဝက်ဘ်ဆိုက်လင့်ခ် ထည့်မထားသေးပါ';
+        iframe.src = 'about:blank';
+        iframe.classList.add('hidden');
+        empty.classList.remove('hidden');
+        noteBar.classList.add('hidden');
+        ext.classList.add('hidden');
+        ext.classList.remove('flex');
+      }
+    }
+
+    function updateProfileStats() {
+      document.getElementById('pfPoemCount').textContent = items.filter(it => it.type === 'poem').length;
+      if (document.getElementById('pfPhotoCount')) {
+        document.getElementById('pfPhotoCount').textContent = items.filter(it => it.type === 'photo').length;
+      }
+      document.getElementById('pfVideoCount').textContent = items.filter(it => it.type === 'video').length;
+      document.getElementById('pfSavedCount').textContent = items.filter(it => it.saved).length;
+    }
+
+    function setProfileSubTab(tab) {
+      document.querySelectorAll('.pf-subtab').forEach(btn => {
+        const active = btn.dataset.pfTab === tab;
+        btn.classList.toggle('bg-pink-500', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('text-white/75', !active);
+        btn.classList.toggle('font-semibold', !active);
+      });
+      document.getElementById('pfSitePanel').classList.toggle('hidden', tab !== 'site');
+      document.getElementById('pfGithubPanel').classList.toggle('hidden', tab !== 'github');
+    }
+
+    function openProfileView() {
+      document.getElementById('profileView').classList.remove('hidden');
+      setActiveNav('profile');
+      updateProfileStats();
+      const savedUrl = loadSavedSiteUrl();
+      document.getElementById('pfUrlInput').value = savedUrl;
+      document.getElementById('pfUrlLabel').textContent = savedUrl ? savedUrl.replace(/^https?:\/\//i, '') : 'dsgere30-wq/love-site';
+    }
+
+    function closeProfileView() {
+      document.getElementById('profileView').classList.add('hidden');
+    }
+
+    function switchMainTab(tab) {
+      const env = document.getElementById('envelopeScreen');
+      const dyn = document.getElementById('dynamicFeedContainer');
+      if (tab === 'profile') {
+        openProfileView();
+        return;
+      }
+      closeProfileView();
+      const cEnv = document.getElementById('customEnvelopesContainer');
+      if (tab === 'envelope') {
+        cEnv.classList.remove('hidden');
+        env.classList.remove('hidden');
+        dyn.classList.add('hidden');
+        renderCustomEnvelopes();
+        scroller.scrollTo({ top: 0, behavior: 'auto' });
+        setActiveNav('envelope');
+      } else if (tab === 'videos') {
+        currentFilter = 'video';
+        cEnv.classList.add('hidden');
+        env.classList.add('hidden');
+        dyn.classList.remove('hidden');
+        renderFeed();
+        scroller.scrollTo({ top: 0, behavior: 'auto' });
+        setActiveNav('videos');
+      } else if (tab === 'photos') {
+        currentFilter = 'photo';
+        cEnv.classList.add('hidden');
+        env.classList.add('hidden');
+        dyn.classList.remove('hidden');
+        renderFeed();
+        scroller.scrollTo({ top: 0, behavior: 'auto' });
+        setActiveNav('photos');
+      } else if (tab === 'poems') {
+        currentFilter = 'poem';
+        cEnv.classList.add('hidden');
+        env.classList.add('hidden');
+        dyn.classList.remove('hidden');
+        renderFeed();
+        scroller.scrollTo({ top: 0, behavior: 'auto' });
+        setActiveNav('poems');
+      }
+    }
+
+    // Bottom navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchMainTab(btn.dataset.nav));
+    });
+
+    // Open Saved modal from pf Saved pill
+    document.getElementById('pfSavedOpenBtn').addEventListener('click', () => {
+      renderSavedList();
+      document.getElementById('savedModal').classList.remove('hidden');
+    });
+
+    // Profile URL controls
+    document.getElementById('togglePfUrlBarBtn').addEventListener('click', () => {
+      const form = document.getElementById('pfUrlForm');
+      form.classList.toggle('hidden');
+      if (!form.classList.contains('hidden')) {
+        document.getElementById('pfUrlInput').focus();
+      }
+    });
+
+    document.getElementById('pfOpenSetupBtn').addEventListener('click', () => {
+      const savedUrl = loadSavedSiteUrl();
+      if (savedUrl) {
+        applyProfileSite(savedUrl);
+      } else {
+        const form = document.getElementById('pfUrlForm');
+        form.classList.remove('hidden');
+        document.getElementById('pfUrlInput').focus();
+      }
+    });
+
+    document.getElementById('pfUrlForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      let url = document.getElementById('pfUrlInput').value.trim();
+      if (!url) return;
+      if (!/^https?:\/\//i.test(url)) {
+        url = 'https://' + url;
+      }
+      saveSiteUrl(url);
+      applyProfileSite(url);
+      document.getElementById('pfUrlForm').classList.add('hidden');
+      showToast('ဝက်ဘ်ဆိုက်လင့်ခ် ချိတ်ပြီးပါပြီ 🌐');
+    });
+
+    document.getElementById('pfReloadBtn').addEventListener('click', () => {
+      const url = loadSavedSiteUrl();
+      if (url) {
+        applyProfileSite(url);
+        showToast('ပြန်ဖွင့်နေပါပြီ...');
+      }
+    });
+
+    document.querySelectorAll('.pf-subtab').forEach(btn => {
+      btn.addEventListener('click', () => setProfileSubTab(btn.dataset.pfTab));
+    });
+
+    document.getElementById('pfGithubAddBtn').addEventListener('click', () => openAddModal());
+
+    // Feed actions (delegated)
+    document.getElementById('dynamicFeedContainer').addEventListener('click', (e) => {
+      const actionBtn = e.target.closest('[data-action]');
+      if (actionBtn) {
+        const id = actionBtn.dataset.id;
+        const action = actionBtn.dataset.action;
+        const item = items.find(it => it.id === id);
+        if (!item) return;
+
+        if (action === 'like') {
+          toggleLike(id, false);
+        } else if (action === 'save') {
+          item.saved = !item.saved;
+          saveItems();
+          renderFeed();
+          showToast(item.saved ? 'သိမ်းထားပြီးပါပြီ 🔖' : 'သိမ်းထားတာမှ ဖြုတ်ပြီးပါပြီ');
+        } else if (action === 'share') {
+          const shareText = item.type === 'poem'
+            ? `${item.title}\n\n${item.content}\n— ${item.author}`
+            : item.type === 'photo'
+              ? `${item.title}\n${item.overlayText || ''}\n${item.caption || ''}`.trim()
+              : `${item.title}\n${item.videoUrl || item.caption || ''}`;
+          copyText(shareText);
+        } else if (action === 'sound') {
+          toggleCardSound(item);
+        } else if (action === 'delete') {
+          requireAdmin(() => {
+            items = items.filter(it => it.id !== id);
+            saveItems();
+            renderFeed();
+            showToast('ဖျက်ပြီးပါပြီ');
+          });
+        }
+        return;
+      }
+
+      // Double tap to like (TikTok feel)
+      const card = e.target.closest('.feed-card');
+      if (card) {
+        const now = Date.now();
+        if (now - lastTapTime < 280) {
+          spawnHeart(e.clientX, e.clientY);
+          toggleLike(card.dataset.id, true);
+        }
+        lastTapTime = now;
+      }
+    });
+
+    // Saved modal controls
+    document.getElementById('closeSavedModalBtn').addEventListener('click', () => {
+      document.getElementById('savedModal').classList.add('hidden');
+    });
+    document.getElementById('savedModal').addEventListener('click', (e) => {
+      if (e.target.id === 'savedModal') document.getElementById('savedModal').classList.add('hidden');
+    });
+    document.getElementById('savedList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-jump-id]');
+      if (!btn) return;
+      const targetId = btn.dataset.jumpId;
+      const targetItem = items.find(it => it.id === targetId);
+      const tab = targetItem ? (targetItem.type === 'video' ? 'videos' : (targetItem.type === 'photo' ? 'photos' : 'poems')) : 'poems';
+      document.getElementById('savedModal').classList.add('hidden');
+      switchMainTab(tab);
+      setTimeout(() => {
+        const target = document.querySelector(`.feed-card[data-id="${CSS.escape(targetId)}"]`);
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    });
+
+    // Add modal controls
+    document.getElementById('openAddModalBtn').addEventListener('click', () => openAddModal());
+    document.getElementById('closeAddModalBtn').addEventListener('click', closeAddModal);
+    document.getElementById('addModal').addEventListener('click', (e) => {
+      if (e.target.id === 'addModal') closeAddModal();
+    });
+
+    document.querySelectorAll('.add-type-btn').forEach(btn => {
+      btn.addEventListener('click', () => setAddType(btn.dataset.addType));
+    });
+
+    document.querySelectorAll('.theme-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        selectedTheme = chip.dataset.theme;
+        document.querySelectorAll('.theme-chip').forEach(c => {
+          c.classList.toggle('border-white', c === chip);
+          c.classList.toggle('border-transparent', c !== chip);
+        });
+      });
+    });
+
+    document.getElementById('addForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('itemTitleInput').value.trim();
+      if (!title) return;
+
+      if (addType === 'envelope') {
+        const envText = document.getElementById('itemEnvTextInput').value.trim();
+        if (!envText) {
+          showToast('စာအိတ်ထဲက စာသား ထည့်ပေးပါ 💌');
+          return;
+        }
+        const envList = loadCustomEnvelopes();
+        envList.unshift({
+          id: 'env-' + Date.now(),
+          title,
+          seal: document.getElementById('itemEnvSealInput').value.trim() || 'bby🎀',
+          text: envText
+        });
+        saveCustomEnvelopes(envList);
+        e.target.reset();
+        closeAddModal();
+        showToast('စာအိတ် အသစ် ထည့်ပြီးပါပြီ 💌');
+        switchMainTab('envelope');
+        return;
+      }
+
+      const newItem = {
+        id: `${addType}-${Date.now()}`,
+        type: addType,
+        title,
+        author: 'Ya min Htet · bby',
+        music: addType === 'video' ? 'Original Video Sound' : getSelectedSoundLabel(),
+        fxFilter: selectedFxFilter,
+        fxOverlay: selectedFxOverlay,
+        beautyBright,
+        beautySmooth,
+        beautyRosy,
+        soundPreset: addType === 'video' ? 'none' : document.getElementById('soundPresetSelect').value,
+        customAudioUrl: (addType !== 'video' && document.getElementById('soundPresetSelect').value === 'custom') ? pendingAudioDataUrl : '',
+        theme: selectedTheme,
+        likes: 1,
+        liked: true,
+        saved: false,
+        custom: true
+      };
+
+      if (addType === 'poem') {
+        const poemText = document.getElementById('itemPoemInput').value.trim();
+        if (!poemText) {
+          showToast('ကဗျာစာသား ထည့်ပေးပါ 💗');
+          return;
+        }
+        newItem.content = poemText;
+      } else if (addType === 'photo') {
+        if (!pendingPhotoDataUrl) {
+          showToast('ဖုန်းထဲက ပုံတစ်ပုံ ရွေးပေးပါ 📷');
+          return;
+        }
+        newItem.photoUrl = pendingPhotoDataUrl;
+        newItem.overlayText = document.getElementById('itemPhotoOverlayInput').value.trim();
+        newItem.overlaySize = overlaySize;
+        newItem.overlayX = overlayX;
+        newItem.overlayY = overlayY;
+        newItem.caption = document.getElementById('itemPhotoCaptionInput').value.trim();
+        newItem.music = 'Photo Memory · bby🎀';
+      } else {
+        const linkVal = document.getElementById('itemVideoUrlInput').value.trim();
+        newItem.videoUrl = videoMode === 'link' ? linkVal : (pendingVideoObjectUrl || linkVal);
+        newItem.caption = document.getElementById('itemCaptionInput').value.trim();
+      }
+
+      items.unshift(newItem);
+      saveItems();
+      e.target.reset();
+      pendingPhotoDataUrl = '';
+      document.getElementById('photoPreviewWrap').classList.add('hidden');
+      document.getElementById('photoPreviewOverlay').classList.add('hidden');
+      document.getElementById('photoUploadLabel').textContent = '📷 ဖုန်းထဲက ပုံရွေးရန် နှိပ်ပါ';
+      overlaySize = 16; overlayX = 50; overlayY = 50;
+      document.getElementById('overlaySizeSlider').value = 16;
+      document.getElementById('overlayXSlider').value = 50;
+      document.getElementById('overlayYSlider').value = 50;
+      syncPhotoPreviewOverlay();
+      pendingVideoObjectUrl = '';
+      pendingAudioDataUrl = '';
+      document.getElementById('videoPreviewWrap').classList.add('hidden');
+      document.getElementById('videoPreviewEl').src = '';
+      document.getElementById('videoUploadLabel').textContent = '🎬 ဖုန်းထဲက Video ရွေးရန် နှိပ်ပါ';
+      document.getElementById('customAudioWrap').classList.add('hidden');
+      document.getElementById('customAudioLabel').textContent = '🎧 ဖုန်းထဲက သီချင်းဖိုင် ရွေးမယ်';
+      stopAllAudio();
+      selectedFxFilter = 'none'; selectedFxOverlay = 'none'; beautyBright = 100; beautySmooth = 0; beautyRosy = 0; document.getElementById('beautyBrightSlider').value = 100; document.getElementById('beautySmoothSlider').value = 0; document.getElementById('beautyRosySlider').value = 0; syncAllFxPreviews();
+      currentFilter = 'all';
+      renderFeed();
+      closeAddModal();
+      showToast('တင်ပြီးပါပြီ 💖');
+      const targetTab = addType === 'video' ? 'videos' : (addType === 'photo' ? 'photos' : 'poems');
+      switchMainTab(targetTab);
+    });
+
+    // Photo upload & live overlay text preview
+    function syncPhotoPreviewOverlay() {
+      const ov = document.getElementById('photoPreviewOverlay');
+      const txt = document.getElementById('itemPhotoOverlayInput').value.trim();
+      document.getElementById('overlaySizeVal').textContent = overlaySize + 'px';
+      document.getElementById('overlayXVal').textContent = overlayX + '%';
+      document.getElementById('overlayYVal').textContent = overlayY + '%';
+      if (!txt) {
+        ov.classList.add('hidden');
+        return;
+      }
+      ov.textContent = txt;
+      ov.style.fontSize = overlaySize + 'px';
+      ov.style.left = overlayX + '%';
+      ov.style.top = overlayY + '%';
+      ov.style.transform = 'translate(-50%, -50%)';
+      ov.classList.remove('hidden');
+    }
+
+    document.getElementById('itemPhotoFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingPhotoDataUrl = reader.result;
+        document.getElementById('photoPreviewImg').src = pendingPhotoDataUrl;
+        document.getElementById('photoPreviewWrap').classList.remove('hidden');
+        document.getElementById('photoUploadLabel').textContent = '✅ ပုံရွေးပြီးပါပြီ (ပြောင်းရန် နှိပ်ပါ)';
+        syncPhotoPreviewOverlay();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('itemPhotoOverlayInput').addEventListener('input', syncPhotoPreviewOverlay);
+
+    document.getElementById('overlaySizeSlider').addEventListener('input', (e) => {
+      overlaySize = Number(e.target.value);
+      syncPhotoPreviewOverlay();
+    });
+    document.getElementById('overlayXSlider').addEventListener('input', (e) => {
+      overlayX = Number(e.target.value);
+      syncPhotoPreviewOverlay();
+    });
+    document.getElementById('overlayYSlider').addEventListener('input', (e) => {
+      overlayY = Number(e.target.value);
+      syncPhotoPreviewOverlay();
+    });
+    document.getElementById('resetOverlayStyleBtn').addEventListener('click', () => {
+      overlaySize = 16;
+      overlayX = 50;
+      overlayY = 50;
+      document.getElementById('overlaySizeSlider').value = 16;
+      document.getElementById('overlayXSlider').value = 50;
+      document.getElementById('overlayYSlider').value = 50;
+      syncPhotoPreviewOverlay();
+    });
+
+    // --- Audio Synth & Custom Sound Picker ---
+    function stopAllAudio() {
+      if (activeSynthInterval) {
+        clearInterval(activeSynthInterval);
+        activeSynthInterval = null;
+      }
+      if (activeAudioEl) {
+        try { activeAudioEl.pause(); activeAudioEl.currentTime = 0; } catch (e) {}
+        activeAudioEl = null;
+      }
+      if (activeAudioCtx) {
+        try { activeAudioCtx.close(); } catch (e) {}
+        activeAudioCtx = null;
+      }
+      playingCardId = null;
+    }
+
+    function playSynthTrack(presetKey) {
+      stopAllAudio();
+      const track = SOUND_TRACKS[presetKey];
+      if (!track || !track.notes.length) return false;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return false;
+        activeAudioCtx = new AudioCtx();
+        let i = 0;
+        const playNote = () => {
+          if (!activeAudioCtx) return;
+          const osc = activeAudioCtx.createOscillator();
+          const gain = activeAudioCtx.createGain();
+          osc.type = presetKey === 'musicbox' ? 'sine' : (presetKey === 'guitar' ? 'triangle' : 'sine');
+          osc.frequency.value = track.notes[i % track.notes.length];
+          gain.gain.setValueAtTime(0.001, activeAudioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.08, activeAudioCtx.currentTime + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, activeAudioCtx.currentTime + 0.58);
+          osc.connect(gain);
+          gain.connect(activeAudioCtx.destination);
+          osc.start();
+          osc.stop(activeAudioCtx.currentTime + 0.62);
+          i++;
+        };
+        playNote();
+        activeSynthInterval = setInterval(playNote, 620);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function getSelectedSoundLabel() {
+      const sel = document.getElementById('soundPresetSelect').value;
+      if (sel === 'custom') {
+        return document.getElementById('customAudioNameInput').value.trim() || 'Custom Sound · bby🎀';
+      }
+      return (SOUND_TRACKS[sel] && SOUND_TRACKS[sel].label) || 'Original Sound · bby🎀';
+    }
+
+    function toggleCardSound(item) {
+      if (playingCardId === item.id) {
+        stopAllAudio();
+        renderFeed();
+        return;
+      }
+      stopAllAudio();
+      if (item.customAudioUrl) {
+        try {
+          activeAudioEl = new Audio(item.customAudioUrl);
+          activeAudioEl.loop = true;
+          activeAudioEl.play().catch(() => {});
+          playingCardId = item.id;
+          showToast('သီချင်း ဖွင့်ထားပါတယ် 🎵');
+        } catch (e) {}
+      } else {
+        const key = item.soundPreset && SOUND_TRACKS[item.soundPreset] ? item.soundPreset : 'musicbox';
+        if (key === 'none') {
+          showToast('ဒီပို့စ်မှာ သီချင်းမထည့်ထားပါ');
+          return;
+        }
+        if (playSynthTrack(key)) {
+          playingCardId = item.id;
+          showToast('သီချင်း ဖွင့်ထားပါတယ် 🎵');
+        }
+      }
+      renderFeed();
+    }
+
+    document.getElementById('soundPresetSelect').addEventListener('change', (e) => {
+      document.getElementById('customAudioWrap').classList.toggle('hidden', e.target.value !== 'custom');
+      stopAllAudio();
+    });
+
+    document.getElementById('customAudioFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      document.getElementById('customAudioLabel').textContent = '✅ ' + file.name;
+      if (!document.getElementById('customAudioNameInput').value.trim()) {
+        document.getElementById('customAudioNameInput').value = file.name.replace(/\.[^.]+$/, '');
+      }
+      const reader = new FileReader();
+      reader.onload = () => { pendingAudioDataUrl = reader.result; };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('previewSelectedSoundBtn').addEventListener('click', () => {
+      const sel = document.getElementById('soundPresetSelect').value;
+      if (activeSynthInterval || activeAudioEl) {
+        stopAllAudio();
+        document.getElementById('previewSelectedSoundBtn').textContent = 'နားထောင် ▶';
+        return;
+      }
+      if (sel === 'custom' && pendingAudioDataUrl) {
+        activeAudioEl = new Audio(pendingAudioDataUrl);
+        activeAudioEl.loop = true;
+        activeAudioEl.play().catch(() => {});
+        document.getElementById('previewSelectedSoundBtn').textContent = 'ရပ်မယ် ■';
+      } else if (sel !== 'none' && sel !== 'custom') {
+        if (playSynthTrack(sel)) {
+          document.getElementById('previewSelectedSoundBtn').textContent = 'ရပ်မယ် ■';
+        }
+      } else {
+        showToast('သီချင်းတစ်ခု ရွေးပေးပါ 🎵');
+      }
+    });
+
+    // --- Video Source Mode Switch (Upload / Camera / Link) ---
+    document.querySelectorAll('.vd-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        videoMode = btn.dataset.vdMode;
+        document.querySelectorAll('.vd-mode-btn').forEach(b => {
+          const active = b === btn;
+          b.classList.toggle('bg-pink-500', active);
+          b.classList.toggle('font-bold', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('text-white/75', !active);
+          b.classList.toggle('font-semibold', !active);
+        });
+        document.getElementById('vdUploadBox').classList.toggle('hidden', videoMode !== 'upload');
+                document.getElementById('vdLinkBox').classList.toggle('hidden', videoMode !== 'link');
+      });
+    });
+
+    function showSelectedVideoFile(file, labelText) {
+      if (!file) return;
+      pendingVideoObjectUrl = URL.createObjectURL(file);
+      document.getElementById('videoPreviewEl').src = pendingVideoObjectUrl;
+      document.getElementById('videoPreviewWrap').classList.remove('hidden');
+      if (labelText) document.getElementById('videoUploadLabel').textContent = labelText;
+      showToast('Video ထည့်ပြီးပါပြီ 🎬');
+    }
+
+    document.getElementById('itemVideoFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) showSelectedVideoFile(file, '✅ ' + file.name);
+    });
+
+    document.getElementById('clearVideoPreviewBtn').addEventListener('click', () => {
+      pendingVideoObjectUrl = '';
+      document.getElementById('videoPreviewEl').src = '';
+      document.getElementById('videoPreviewWrap').classList.add('hidden');
+      document.getElementById('videoUploadLabel').textContent = '🎬 ဖုန်းထဲက Video ရွေးရန် နှိပ်ပါ';
+    });
+
+    // --- TikTok-Style Filters & Floating Overlay Effects ---
+    function buildMediaFilterStyle(filterKey, brightVal, smoothVal) {
+      const parts = [];
+      if (filterKey && FX_FILTER_CSS[filterKey]) parts.push(FX_FILTER_CSS[filterKey]);
+      const b = Number(brightVal) || 100;
+      const sm = Number(smoothVal) || 0;
+      if (b !== 100) parts.push(`brightness(${(b / 100).toFixed(2)})`);
+      if (sm > 0) parts.push(`blur(${(sm * 0.14).toFixed(2)}px)`);
+      return parts.join(' ');
+    }
+
+    function renderBeautyTintHtml(rosyVal) {
+      const r = Number(rosyVal) || 0;
+      if (r <= 0) return '';
+      return `<div class="beauty-tint-layer" style="background: rgba(255,145,190,${(r / 100).toFixed(2)});"></div>`;
+    }
+
+    function renderFxOverlayHtml(overlayType) {
+      if (!overlayType || overlayType === 'none') return '';
+      const map = { sparkle: '✨', hearts: '💕', sakura: '🌸', butterfly: '🦋', stars: '⭐' };
+      const emoji = map[overlayType] || '✨';
+      const spots = [
+        { left: '12%', delay: '0s', size: '18px' },
+        { left: '34%', delay: '0.8s', size: '16px' },
+        { left: '58%', delay: '1.5s', size: '20px' },
+        { left: '82%', delay: '0.4s', size: '17px' },
+        { left: '22%', delay: '2.1s', size: '15px' },
+        { left: '70%', delay: '2.5s', size: '19px' }
+      ];
+      return `<div class="fx-overlay-layer">${spots.map(p =>
+        `<span class="fx-particle" style="left:${p.left};animation-delay:${p.delay};font-size:${p.size};">${emoji}</span>`
+      ).join('')}</div>`;
+    }
+
+    function syncAllFxPreviews() {
+      const filterStr = buildMediaFilterStyle(selectedFxFilter, beautyBright, beautySmooth);
+      ['photoPreviewImg', 'videoPreviewEl'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('fx-none', 'fx-bright', 'fx-glass', 'fx-pink', 'fx-peach', 'fx-warm', 'fx-cool', 'fx-vintage', 'fx-bw', 'fx-dreamy');
+        el.style.filter = filterStr || 'none';
+      });
+      const tintBg = beautyRosy > 0 ? `rgba(255,145,190,${(beautyRosy / 100).toFixed(2)})` : 'transparent';
+      ['photoBeautyTint', 'videoBeautyTint'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.background = tintBg;
+      });
+      const overlayHtml = renderFxOverlayHtml(selectedFxOverlay).replace(/^<div class="fx-overlay-layer">|<\/div>$/g, '');
+      ['photoPreviewFxLayer', 'videoPreviewFxLayer'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = overlayHtml;
+      });
+      if (document.getElementById('beautyBrightVal')) {
+        document.getElementById('beautyBrightVal').textContent = beautyBright + '%';
+        document.getElementById('beautySmoothVal').textContent = String(beautySmooth);
+        document.getElementById('beautyRosyVal').textContent = beautyRosy + '%';
+      }
+      document.querySelectorAll('.fx-filter-btn').forEach(btn => {
+        const active = btn.dataset.fxFilter === selectedFxFilter;
+        btn.classList.toggle('bg-pink-500', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('bg-white/10', !active && !btn.closest('#ttCameraModal'));
+        btn.classList.toggle('bg-white/15', !active && !!btn.closest('#ttCameraModal'));
+      });
+      document.querySelectorAll('.fx-overlay-btn').forEach(btn => {
+        const active = btn.dataset.fxOverlay === selectedFxOverlay;
+        btn.classList.toggle('bg-pink-500', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('bg-white/10', !active && !btn.closest('#ttCameraModal'));
+        btn.classList.toggle('bg-white/15', !active && !!btn.closest('#ttCameraModal'));
+      });
+    }
+
+    document.querySelectorAll('.fx-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedFxFilter = btn.dataset.fxFilter;
+        syncAllFxPreviews();
+      });
+    });
+    document.querySelectorAll('.fx-overlay-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedFxOverlay = (selectedFxOverlay === btn.dataset.fxOverlay && btn.dataset.fxOverlay !== 'none') ? 'none' : btn.dataset.fxOverlay;
+        syncAllFxPreviews();
+      });
+    });
+
+    // Beauty slider listeners
+    document.getElementById('beautyBrightSlider').addEventListener('input', (e) => {
+      beautyBright = Number(e.target.value);
+      syncAllFxPreviews();
+    });
+    document.getElementById('beautySmoothSlider').addEventListener('input', (e) => {
+      beautySmooth = Number(e.target.value);
+      syncAllFxPreviews();
+    });
+    document.getElementById('beautyRosySlider').addEventListener('input', (e) => {
+      beautyRosy = Number(e.target.value);
+      syncAllFxPreviews();
+    });
+    document.getElementById('resetBeautyBtn').addEventListener('click', () => {
+      selectedFxFilter = 'none';
+      selectedFxOverlay = 'none';
+      beautyBright = 100;
+      beautySmooth = 0;
+      beautyRosy = 0;
+      document.getElementById('beautyBrightSlider').value = 100;
+      document.getElementById('beautySmoothSlider').value = 0;
+      document.getElementById('beautyRosySlider').value = 0;
+      syncAllFxPreviews();
+    });
+
+    // --- Custom Envelopes (same exact pink envelope design, newest always on top!) ---
+    function loadCustomEnvelopes() {
+      try {
+        const raw = localStorage.getItem(ENVELOPES_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    function saveCustomEnvelopes(list) {
+      try { localStorage.setItem(ENVELOPES_STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+      if (window.bbyCloudSync && typeof window.bbyCloudSync.syncEnvelopes === 'function') {
+        window.bbyCloudSync.syncEnvelopes(list);
+      }
+    }
+
+    function renderCustomEnvelopes() {
+      const container = document.getElementById('customEnvelopesContainer');
+      if (!container) return;
+      const list = loadCustomEnvelopes();
+      container.innerHTML = list.map((envItem, i) => `
+        <section class="snap-screen envelope-screen flex flex-col items-center justify-between px-5 pt-8 pb-24" data-env-id="${escapeHtml(envItem.id)}">
+          <span class="floating-deco text-2xl opacity-85" style="top: 3%; left: 4%;">🌸</span>
+          <span class="floating-deco text-2xl opacity-85" style="top: 4%; right: 5%; animation-delay: 0.7s;">💕</span>
+          <span class="floating-deco text-xl opacity-80" style="top: 16%; right: 4%; animation-delay: 1.4s;">✨</span>
+          <span class="floating-deco text-2xl opacity-85" style="bottom: 18%; left: 4%; animation-delay: 0.4s;">🎀</span>
+          <span class="floating-deco text-2xl opacity-85" style="bottom: 17%; right: 5%; animation-delay: 1.9s;">💗</span>
+
+          <div class="top-badge px-6 py-2 rounded-full text-sm sm:text-base font-semibold tracking-wide">
+            ${escapeHtml(envItem.title)}
+          </div>
+
+          <div class="relative z-10 w-full flex flex-col items-center my-auto pt-2">
+            <div class="envelope-wrap custom-env-box" role="button" aria-label="စာအိတ် ဖွင့်မယ်">
+              <div class="env-back"></div>
+              <div class="env-letter-peek">
+                <div class="text-xs uppercase tracking-widest text-pink-500 font-semibold mb-1">NEW LETTER · #${list.length - i}</div>
+                <div class="text-base font-bold text-pink-800 mb-2">${escapeHtml(envItem.title)}</div>
+                <p class="text-xs leading-relaxed text-pink-900/90 whitespace-pre-line overflow-y-auto max-h-[110px]">${escapeHtml(envItem.text)}</p>
+              </div>
+              <div class="env-left"></div>
+              <div class="env-right"></div>
+              <div class="env-bottom"></div>
+              <div class="env-flap"></div>
+              <div class="env-seal">${escapeHtml(envItem.seal || 'bby🎀')}</div>
+            </div>
+
+            <div class="mt-7 flex items-center gap-2.5">
+              <button type="button" class="open-btn custom-env-open-btn px-7 py-3 rounded-full text-white text-sm font-bold cursor-pointer">
+                စာအိတ် ဖွင့်မယ် 💌
+              </button>
+              <button type="button" class="custom-env-del-btn px-3 py-3 rounded-full bg-white/80 text-rose-600 text-xs font-bold shadow cursor-pointer" data-del-env="${escapeHtml(envItem.id)}" title="ဖျက်မယ်">
+                🗑
+              </button>
+            </div>
+          </div>
+
+          <div class="text-[11px] font-semibold text-pink-900/65">အဟောင်း စာအိတ်များကို အောက်ကိုဆွဲကြည့်ပါ ↓</div>
+        </section>
+      `).join('');
+    }
+
+    document.getElementById('customEnvelopesContainer').addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-del-env]');
+      if (delBtn) {
+        const id = delBtn.dataset.delEnv;
+        requireAdmin(() => {
+          const next = loadCustomEnvelopes().filter(x => x.id !== id);
+          saveCustomEnvelopes(next);
+          renderCustomEnvelopes();
+          showToast('စာအိတ် ဖျက်ပြီးပါပြီ');
+        });
+        return;
+      }
+      const sec = e.target.closest('section');
+      if (!sec) return;
+      const box = sec.querySelector('.custom-env-box');
+      const openBtn = sec.querySelector('.custom-env-open-btn');
+      if (e.target.closest('.custom-env-box') || e.target.closest('.custom-env-open-btn')) {
+        const opened = box.classList.toggle('is-open');
+        openBtn.textContent = opened ? 'စာအိတ် ပြန်ပိတ်မယ် 🎀' : 'စာအိတ် ဖွင့်မယ် 💌';
+      }
+    });
+
+    // Expose helpers used by inline buttons
+    window.openAddModal = openAddModal;
+
+    // Password modal event bindings
+    document.getElementById('togglePwVisBtn').addEventListener('click', () => {
+      const inp = document.getElementById('pwInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+
+    document.getElementById('cancelPwBtn').addEventListener('click', () => {
+      pendingAdminAction = null;
+      document.getElementById('pwModal').classList.add('hidden');
+    });
+    document.getElementById('pwModal').addEventListener('click', (e) => {
+      if (e.target.id === 'pwModal') {
+        pendingAdminAction = null;
+        document.getElementById('pwModal').classList.add('hidden');
+      }
+    });
+
+    document.getElementById('pwForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = document.getElementById('pwInput').value;
+      if (entered === getAdminPw()) {
+        isAdminUnlocked = true;
+        updateAdminUI();
+        document.getElementById('pwModal').classList.add('hidden');
+        showToast('Admin ဖွင့်ပြီးပါပြီ 🔓');
+        const act = pendingAdminAction;
+        pendingAdminAction = null;
+        if (act) act();
+      } else {
+        document.getElementById('pwErrorMsg').classList.remove('hidden');
+        document.getElementById('pwInput').select();
+      }
+    });
+
+    document.getElementById('adminToggleLockBtn').addEventListener('click', () => {
+      if (isAdminUnlocked) {
+        isAdminUnlocked = false;
+        updateAdminUI();
+        showToast('Admin ပြန်ပိတ်ပြီးပါပြီ 🔒');
+      } else {
+        requireAdmin(() => {});
+      }
+    });
+
+    document.getElementById('openChangePwBtn').addEventListener('click', () => {
+      requireAdmin(() => {
+        document.getElementById('newPwInput').value = '';
+        document.getElementById('confirmPwInput').value = '';
+        document.getElementById('changePwErrorMsg').classList.add('hidden');
+        document.getElementById('changePwModal').classList.remove('hidden');
+      });
+    });
+
+    document.getElementById('cancelChangePwBtn').addEventListener('click', () => {
+      document.getElementById('changePwModal').classList.add('hidden');
+    });
+    document.getElementById('changePwModal').addEventListener('click', (e) => {
+      if (e.target.id === 'changePwModal') document.getElementById('changePwModal').classList.add('hidden');
+    });
+
+    document.getElementById('changePwForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const p1 = document.getElementById('newPwInput').value;
+      const p2 = document.getElementById('confirmPwInput').value;
+      const err = document.getElementById('changePwErrorMsg');
+      if (p1.length < 4) {
+        err.textContent = 'Password က အနည်းဆုံး 4 လုံး ရှိရပါမယ်';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (p1 !== p2) {
+        err.textContent = 'Password နှစ်ခု မတူပါဘူး';
+        err.classList.remove('hidden');
+        return;
+      }
+      setAdminPw(p1);
+      document.getElementById('changePwModal').classList.add('hidden');
+      showToast('Password အသစ် ပြောင်းပြီးပါပြီ 🔑');
+    });
+
+    // --- Language (MY / EN), Custom Avatar, Custom Background & Settings ---
+    const I18N = {
+      my: {
+        navEnvelope: 'စာအိတ်',
+        navVideos: 'VD',
+        navPhotos: 'ပုံ',
+        navPoems: 'ကဗျာ',
+        navSaved: 'သိမ်းထား',
+        addBtn: 'ထည့်မယ်',
+        swipeHint: 'Video နဲ့ ကဗျာတွေ ကြည့်ဖို့ အောက်ကိုဆွဲပါ',
+        statPoem: 'ကဗျာ',
+        statPhoto: 'ပုံ',
+        statVideo: 'ဗီဒီယို',
+        statSaved: 'သိမ်းထား',
+        tabSite: '🌐 ဝက်ဘ်ဆိုက်',
+        tabGithub: '📁 GitHub အချက်အလက်',
+        filterAll: 'အားလုံး',
+        filterPhoto: 'ပုံ',
+        filterVideo: 'ဗီဒီယို',
+        filterPoem: 'ကဗျာ',
+        pwTitle: 'Admin Password ထည့်ပါ',
+        pwSub: 'Video နဲ့ ကဗျာ အသစ်ထည့်/ဖျက်ဖို့ Password လိုပါတယ်။',
+        settingsTitle: '⚙️ ဆက်တင်များ (Settings)',
+        langLabel: '🌐 ဘာသာစကား (Language)',
+        avatarLabel: '🖼️ Profile (pf) ပုံ',
+        choosePhoto: 'ပုံရွေးမယ်',
+        resetBtn: 'မူလ',
+        bgLabel: '🎨 စာအိတ် နောက်ခံ',
+        uploadBg: 'ဖုန်းထဲက နောက်ခံပုံ ထည့်မယ်',
+        pwSectionLabel: '🔒 Admin Password',
+        changePwBtn: 'PW ပြောင်းမယ် 🔑',
+        lockedText: 'ပိတ်ထားသည်',
+        unlockedText: 'ဖွင့်ထားသည်',
+        unlockAction: 'ဖွင့်မယ် (PW)',
+        lockAction: 'ပြန်ပိတ်မယ် 🔒',
+        openEnv: 'စာအိတ် ဖွင့်မယ် 💌',
+        closeEnv: 'စာအိတ် ပြန်ပိတ်မယ် 🎀',
+        envPeekMsg: 'မင်းအတွက် စုစည်းထားတဲ့ အမှတ်တရ Video တွေနဲ့ ကဗျာလေးတွေကို အောက်ကို ဆွဲပြီး ကြည့်လို့ရပါပြီ 💕',
+        envPeekBtn: 'အောက်ကို ဆွဲကြည့်မယ် ↓',
+        envPrompt: 'စာအိတ်ဖွင့်ခလုတ် သို့မဟုတ် စာအိတ်ကို နှိပ်ပြီး စာအုပ်ကို လှန်ဖတ်ကြည့်ပါ ✨',
+        pfEditLink: 'လင့်ခ်ပြင်မယ် ✎',
+        pfReload: 'ပြန်ဖွင့်မယ် ↻',
+        pfEmptyTitle: 'ကိုယ့်ဝက်ဘ်ဆိုက်ကို ဒီထဲမှာပဲ ကြည့်မယ်',
+        pfEmptyDesc: 'ဝက်ဘ်ဆိုက်လင့်ခ် ထည့်ထားလိုက်ရင် Chrome ထဲ ထွက်စရာမလိုဘဲ ဒီနေရာမှာတင် တန်းကြည့်လို့ရပါတယ်။',
+        pfOpenSiteBtn: 'love-site ဖွင့်ကြည့်မယ် 🌐',
+        pfNoteBar: 'တချို့ဆိုက်တွေက အထဲမှာဖွင့်ခွင့် ပိတ်ထားတတ်ပါတယ် — မပေါ်ရင် ↗ နဲ့ ဖွင့်ပါ။',
+        ghRepoTitle: 'Repo ဖွင့်မယ်',
+        ghRepoSub: 'ဖိုင်အားလုံးကြည့်',
+        ghPagesTitle: 'Pages ဆက်တင်',
+        ghPagesSub: 'လင့်ခ်ဖွင့်/စစ်',
+        ghUploadTitle: 'ဖိုင်အသစ်တင်',
+        ghUploadSub: 'ပုံ / HTML တင်',
+        ghAddTitle: 'Video / ကဗျာ',
+        ghAddSub: 'Feed ထဲ ထည့်မယ်',
+        addModalTitle: 'အသစ်ထည့်မယ် ✨',
+        addTypePoem: 'ကဗျာ',
+        addTypePhoto: 'ပုံ တင်မယ်',
+        addTypeVideo: 'ဗီဒီယို',
+        lblTitle: 'ခေါင်းစဉ်',
+        lblPoem: 'ကဗျာ စာသား',
+        lblChooseImg: 'ပုံရွေးမယ် (ဖုန်းထဲမှ)',
+        lblOverlayTxt: 'ပုံပေါ်မှာ ရေးမယ့် စာသား (Overlay)',
+        lblPhotoCap: 'ပုံအောက်မှာ ရေးမယ့် စာသား (Caption)',
+        lblBgColor: 'နောက်ခံ အရောင်',
+        submitPostBtn: 'Feed ထဲ ထည့်မယ် 💖',
+        lblFontSize: 'စာလုံး အရွယ်အစား',
+        lblMoveX: 'ဘယ် / ညာ',
+        lblMoveY: 'အပေါ် / အောက်',
+        btnCenter: 'အလယ်ပြန်ချ',
+        vdModeUpload: '📱 ဖုန်းထဲက',
+        vdModeCam: '🎥 အခုရိုက်',
+        vdModeLink: '🔗 လင့်ခ်',
+        btnOpenTtCam: '🎥 TT ပုံစံ ကင်မရာဖွင့်ရိုက်မယ်',
+        btnNativeCam: 'ဖုန်းကင်မရာ',
+        lblBright: '🤍 အသားဖြူ / အလင်း',
+        lblSmooth: '🧴 အသားချော (Soft Glow)',
+        lblRosy: '🌺 ပါးနီ / ပန်းရောင်အရောင်',
+        btnResetFx: 'မူလပြန်ထား',
+        lblFxTitle: '✨ Effects, အသားဖြူ & Filter',
+        lblSoundTitle: '🎵 သီချင်း / Sound ရွေးမယ်',
+        savedTitle: 'သိမ်းထားတဲ့ အမှတ်တရများ 🔖',
+        btnClose: 'ပိတ်မယ်',
+        btnUnlock: 'ဖွင့်မယ်',
+        changePwTitle: 'Password အသစ်ပြောင်းမယ် 🔑',
+        btnSave: 'သိမ်းမယ်'
+      },
+      en: {
+        navEnvelope: 'Letter',
+        navVideos: 'VD',
+        navPhotos: 'Photos',
+        navPoems: 'Poems',
+        navSaved: 'Saved',
+        addBtn: 'Add',
+        swipeHint: 'Swipe up for Videos & Poems',
+        statPoem: 'Poems',
+        statPhoto: 'Photos',
+        statVideo: 'Videos',
+        statSaved: 'Saved',
+        tabSite: '🌐 Website',
+        tabGithub: '📁 GitHub Info',
+        filterAll: 'All',
+        filterPhoto: 'Photos',
+        filterVideo: 'Videos',
+        filterPoem: 'Poems',
+        pwTitle: 'Enter Admin Password',
+        pwSub: 'Password is required to add or delete posts.',
+        settingsTitle: '⚙️ Settings',
+        langLabel: '🌐 Language',
+        avatarLabel: '🖼️ Profile (pf) Photo',
+        choosePhoto: 'Choose Photo',
+        resetBtn: 'Reset',
+        bgLabel: '🎨 Envelope Background',
+        uploadBg: 'Upload Background Image',
+        pwSectionLabel: '🔒 Admin Password',
+        changePwBtn: 'Change PW 🔑',
+        lockedText: 'Locked',
+        unlockedText: 'Unlocked',
+        unlockAction: 'Unlock (PW)',
+        lockAction: 'Lock 🔒',
+        openEnv: 'Open Letter 💌',
+        closeEnv: 'Close Letter 🎀',
+        envPeekMsg: 'Scroll down to enjoy all the videos and poems saved for you 💕',
+        envPeekBtn: 'Scroll Down ↓',
+        envPrompt: 'Tap the envelope or button to open and read your letter ✨',
+        pfEditLink: 'Edit Link ✎',
+        pfReload: 'Reload ↻',
+        pfEmptyTitle: 'View Your Website Inside',
+        pfEmptyDesc: 'Add your website link to browse it right here without leaving for Chrome.',
+        pfOpenSiteBtn: 'Open love-site 🌐',
+        pfNoteBar: 'Some sites block embedding — tap ↗ if it does not load.',
+        ghRepoTitle: 'Open Repo',
+        ghRepoSub: 'View all files',
+        ghPagesTitle: 'Pages Settings',
+        ghPagesSub: 'Enable / check URL',
+        ghUploadTitle: 'Upload Files',
+        ghUploadSub: 'Add photo / HTML',
+        ghAddTitle: 'Video / Poem',
+        ghAddSub: 'Post to Feed',
+        addModalTitle: 'Create New Post ✨',
+        addTypePoem: 'Poem',
+        addTypePhoto: 'Photo',
+        addTypeVideo: 'Video',
+        lblTitle: 'Title',
+        lblPoem: 'Poem Text',
+        lblChooseImg: 'Choose Photo',
+        lblOverlayTxt: 'Text on Photo (Overlay)',
+        lblPhotoCap: 'Caption Below Photo',
+        lblBgColor: 'Background Theme',
+        submitPostBtn: 'Post to Feed 💖',
+        lblFontSize: 'Font Size',
+        lblMoveX: 'Left / Right',
+        lblMoveY: 'Up / Down',
+        btnCenter: 'Reset Center',
+        vdModeUpload: '📱 Gallery',
+        vdModeCam: '🎥 Record',
+        vdModeLink: '🔗 Link',
+        btnOpenTtCam: '🎥 Open TT Camera Recorder',
+        btnNativeCam: 'Phone Cam',
+        lblBright: '🤍 Brighten / Fair Glow',
+        lblSmooth: '🧴 Smooth (Soft Glow)',
+        lblRosy: '🌺 Rosy Blush Tint',
+        btnResetFx: 'Reset',
+        lblFxTitle: '✨ Effects, Beauty & Filters',
+        lblSoundTitle: '🎵 Choose Music / Sound',
+        savedTitle: 'Saved Memories 🔖',
+        btnClose: 'Close',
+        btnUnlock: 'Unlock',
+        changePwTitle: 'Change Password 🔑',
+        btnSave: 'Save'
+      }
+    };
+
+    const BG_PRESETS = {
+      pink: 'linear-gradient(180deg, #ffeaf2 0%, #ffdfec 48%, #ffd3e5 100%)',
+      peach: 'linear-gradient(180deg, #fff1e6 0%, #ffe2cc 48%, #ffd7ba 100%)',
+      lavender: 'linear-gradient(180deg, #f3e8ff 0%, #ead5ff 48%, #dec0ff 100%)',
+      night: 'linear-gradient(180deg, #3b1d36 0%, #2a1227 52%, #1a0b19 100%)'
+    };
+
+    function getSavedAvatar() {
+      try { return localStorage.getItem(AVATAR_SETTING_KEY) || ''; } catch (e) { return ''; }
+    }
+
+    function getAvatarHtml() {
+      const src = getSavedAvatar();
+      if (src) {
+        return `<img src="${src}" alt="pf" class="w-full h-full object-cover" />`;
+      }
+      return '🎀';
+    }
+
+    function applyAvatar() {
+      const html = getAvatarHtml();
+      const pf = document.getElementById('pfAvatarCircle');
+      const prev = document.getElementById('settingsAvatarPreview');
+      if (pf) pf.innerHTML = html;
+      if (prev) prev.innerHTML = html;
+      document.querySelectorAll('.feed-rail-avatar').forEach(el => { el.innerHTML = html; });
+    }
+
+    function applyBackground(bgObj) {
+      const env = document.getElementById('envelopeScreen');
+      if (!env) return;
+      if (bgObj && bgObj.type === 'image' && bgObj.value) {
+        env.style.background = `linear-gradient(rgba(255,235,244,0.28), rgba(255,214,230,0.38)), url("${bgObj.value}") center / cover no-repeat`;
+      } else {
+        const key = (bgObj && bgObj.value) || 'pink';
+        env.style.background = BG_PRESETS[key] || BG_PRESETS.pink;
+        document.querySelectorAll('.bg-preset-btn').forEach(btn => {
+          const active = btn.dataset.bgPreset === key;
+          btn.classList.toggle('border-white', active);
+          btn.classList.toggle('border-transparent', !active);
+        });
+      }
+    }
+
+    function loadSavedBg() {
+      try {
+        const raw = localStorage.getItem(BG_SETTING_KEY);
+        return raw ? JSON.parse(raw) : { type: 'preset', value: 'pink' };
+      } catch (e) {
+        return { type: 'preset', value: 'pink' };
+      }
+    }
+
+    function saveBg(obj) {
+      try { localStorage.setItem(BG_SETTING_KEY, JSON.stringify(obj)); } catch (e) {
+        showToast('ပုံအရွယ်အစား ကြီးနေလို့ သိမ်းမရပါ');
+      }
+      if (window.bbyCloudSync && typeof window.bbyCloudSync.syncSetting === 'function') {
+        window.bbyCloudSync.syncSetting('bg', obj);
+      }
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang === 'en' ? 'en' : 'my';
+      try { localStorage.setItem(LANG_SETTING_KEY, currentLang); } catch (e) {}
+      const dict = I18N[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const active = btn.dataset.lang === currentLang;
+        btn.classList.toggle('bg-pink-500', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('bg-white/10', !active);
+        btn.classList.toggle('text-white/80', !active);
+      });
+      const label = document.getElementById('openBtnLabel');
+      if (label) label.textContent = envelopeOpen ? dict.closeEnv : dict.openEnv;
+      updateAdminUI();
+      if (typeof renderFeed === 'function') renderFeed();
+    }
+
+    // Settings modal bindings
+    document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      updateAdminUI();
+      document.getElementById('settingsModal').classList.remove('hidden');
+    });
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+      document.getElementById('settingsModal').classList.add('hidden');
+    });
+    document.getElementById('settingsModal').addEventListener('click', (e) => {
+      if (e.target.id === 'settingsModal') document.getElementById('settingsModal').classList.add('hidden');
+    });
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyLanguage(btn.dataset.lang);
+        showToast(btn.dataset.lang === 'en' ? 'Switched to English' : 'မြန်မာဘာသာ ပြောင်းပြီးပါပြီ');
+      });
+    });
+
+    document.getElementById('avatarFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          localStorage.setItem(AVATAR_SETTING_KEY, reader.result);
+          applyAvatar();
+          if (window.bbyCloudSync && typeof window.bbyCloudSync.syncSetting === 'function') {
+            window.bbyCloudSync.syncSetting('avatar', reader.result);
+          }
+          showToast(currentLang === 'en' ? 'Profile photo updated' : 'pf ပုံ ပြောင်းပြီးပါပြီ');
+        } catch (err) {
+          showToast(currentLang === 'en' ? 'Image too large to save' : 'ပုံအရွယ်အစား ကြီးနေပါတယ်');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('resetAvatarBtn').addEventListener('click', () => {
+      try { localStorage.removeItem(AVATAR_SETTING_KEY); } catch (e) {}
+      applyAvatar();
+      if (window.bbyCloudSync && typeof window.bbyCloudSync.syncSetting === 'function') {
+        window.bbyCloudSync.syncSetting('avatar', '');
+      }
+      showToast(currentLang === 'en' ? 'Profile photo reset' : 'မူလ pf ပုံ ပြန်ထားပြီးပါပြီ');
+    });
+
+    document.querySelectorAll('.bg-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const obj = { type: 'preset', value: btn.dataset.bgPreset };
+        saveBg(obj);
+        applyBackground(obj);
+        showToast(currentLang === 'en' ? 'Background updated' : 'နောက်ခံ ပြောင်းပြီးပါပြီ');
+      });
+    });
+
+    document.getElementById('bgFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const obj = { type: 'image', value: reader.result };
+        saveBg(obj);
+        applyBackground(obj);
+        showToast(currentLang === 'en' ? 'Background image set' : 'နောက်ခံပုံ ထည့်ပြီးပါပြီ');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('resetBgBtn').addEventListener('click', () => {
+      const obj = { type: 'preset', value: 'pink' };
+      saveBg(obj);
+      applyBackground(obj);
+      showToast(currentLang === 'en' ? 'Background reset' : 'မူလ နောက်ခံ ပြန်ထားပြီးပါပြီ');
+    });
+
+    document.getElementById('settingsChangePwBtn').addEventListener('click', () => {
+      requireAdmin(() => {
+        document.getElementById('newPwInput').value = '';
+        document.getElementById('confirmPwInput').value = '';
+        document.getElementById('changePwErrorMsg').classList.add('hidden');
+        document.getElementById('changePwModal').classList.remove('hidden');
+      });
+    });
+
+    document.getElementById('settingsLockToggleBtn').addEventListener('click', () => {
+      if (isAdminUnlocked) {
+        isAdminUnlocked = false;
+        updateAdminUI();
+        showToast(currentLang === 'en' ? 'Admin locked 🔒' : 'Admin ပြန်ပိတ်ပြီးပါပြီ 🔒');
+      } else {
+        requireAdmin(() => {});
+      }
+    });
+
+    // Initial render (keep external iframe unloaded until user taps open)
+    renderFeed();
+    switchMainTab('envelope');
+    const _initUrl = loadSavedSiteUrl();
+    document.getElementById('pfUrlInput').value = _initUrl;
+    document.getElementById('pfUrlLabel').textContent = _initUrl ? _initUrl.replace(/^https?:\/\//i, '') : 'dsgere30-wq/love-site';
+    if (_initUrl) {
+      const _ext = document.getElementById('pfExternalLink');
+      _ext.href = _initUrl;
+      _ext.classList.remove('hidden');
+      _ext.classList.add('flex');
+    }
+  </script>
+
+  <!-- Firebase Cloud Sync (bby-love-app) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAFDxfRip0jrt7dlsnseEOYIPqm0r9kjsg",
+      authDomain: "bby-love-app.firebaseapp.com",
+      projectId: "bby-love-app",
+      storageBucket: "bby-love-app.firebasestorage.app",
+      messagingSenderId: "10767568464",
+      appId: "1:10767568464:web:26b9998c2a16244abf0b55",
+      measurementId: "G-7DRD2CCCHJ"
+    };
+
+    const MAX_DOC_BYTES = 850000;
+    const byteLen = (obj) => {
+      try { return new Blob([JSON.stringify(obj)]).size; } catch (e) { return 0; }
+    };
+
+    let db = null;
+    let applyingRemoteItems = false;
+    let applyingRemoteEnvs = false;
+    let knownCloudItemIds = new Set();
+    let knownCloudEnvIds = new Set();
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } catch (e) {
+      console.warn('Firebase init skipped:', e);
+    }
+
+    async function syncItems(list) {
+      if (!db || applyingRemoteItems || !Array.isArray(list)) return;
+      try {
+        const nextIds = new Set();
+        const tsNow = Date.now();
+        let skippedLarge = false;
+        for (let i = 0; i < list.length; i++) {
+          const item = list[i];
+          if (!item || !item.id) continue;
+          const id = String(item.id);
+          nextIds.add(id);
+          const payload = { ...item, _order: i, _updatedAt: tsNow };
+          if (byteLen(payload) > MAX_DOC_BYTES) {
+            skippedLarge = true;
+            continue;
+          }
+          await setDoc(doc(db, 'bby_items', id), payload, { merge: true });
+        }
+        for (const oldId of knownCloudItemIds) {
+          if (!nextIds.has(oldId)) {
+            await deleteDoc(doc(db, 'bby_items', oldId));
+          }
+        }
+        knownCloudItemIds = nextIds;
+        if (skippedLarge && typeof showToast === 'function') {
+          showToast('ဖိုင်ကြီးလွန်းလို့ ဒီဖုန်းထဲပဲ သိမ်းထားပါတယ် (Cloud Limit ကျော်)');
+        }
+      } catch (e) {
+        console.warn('Cloud sync items error:', e);
+      }
+    }
+
+    async function syncEnvelopes(list) {
+      if (!db || applyingRemoteEnvs || !Array.isArray(list)) return;
+      try {
+        const nextIds = new Set();
+        const tsNow = Date.now();
+        for (let i = 0; i < list.length; i++) {
+          const env = list[i];
+          if (!env || !env.id) continue;
+          const id = String(env.id);
+          nextIds.add(id);
+          const payload = { ...env, _order: i, _updatedAt: tsNow };
+          if (byteLen(payload) > MAX_DOC_BYTES) continue;
+          await setDoc(doc(db, 'bby_envelopes', id), payload, { merge: true });
+        }
+        for (const oldId of knownCloudEnvIds) {
+          if (!nextIds.has(oldId)) {
+            await deleteDoc(doc(db, 'bby_envelopes', oldId));
+          }
+        }
+        knownCloudEnvIds = nextIds;
+      } catch (e) {
+        console.warn('Cloud sync envelopes error:', e);
+      }
+    }
+
+    async function syncSetting(key, value) {
+      if (!db || !key) return;
+      try {
+        if (byteLen(value) > MAX_DOC_BYTES) return;
+        await setDoc(doc(db, 'bby_settings', 'main'), { [key]: value, _updatedAt: Date.now() }, { merge: true });
+      } catch (e) {
+        console.warn('Cloud sync setting error:', e);
+      }
+    }
+
+    window.bbyCloudSync = { syncItems, syncEnvelopes, syncSetting, ready: !!db };
+
+    if (db) {
+      // Live sync for feed items (Poems, Photos, Videos)
+      onSnapshot(collection(db, 'bby_items'), (snap) => {
+        if (snap.empty) return;
+        const remote = [];
+        const ids = new Set();
+        snap.forEach((d) => {
+          const data = d.data();
+          if (data && data.id) {
+            ids.add(String(data.id));
+            remote.push(data);
+          }
+        });
+        remote.sort((a, b) => (a._order ?? 9999) - (b._order ?? 9999));
+        knownCloudItemIds = ids;
+        if (remote.length > 0) {
+          applyingRemoteItems = true;
+          try {
+            items = remote;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+            if (typeof renderFeed === 'function') renderFeed();
+          } catch (e) {}
+          applyingRemoteItems = false;
+        }
+      }, (err) => {
+        console.warn('Firestore items listener:', err);
+      });
+
+      // Live sync for custom envelopes
+      onSnapshot(collection(db, 'bby_envelopes'), (snap) => {
+        if (snap.empty) return;
+        const remote = [];
+        const ids = new Set();
+        snap.forEach((d) => {
+          const data = d.data();
+          if (data && data.id) {
+            ids.add(String(data.id));
+            remote.push(data);
+          }
+        });
+        remote.sort((a, b) => (a._order ?? 9999) - (b._order ?? 9999));
+        knownCloudEnvIds = ids;
+        applyingRemoteEnvs = true;
+        try {
+          localStorage.setItem(ENVELOPES_STORAGE_KEY, JSON.stringify(remote));
+          if (typeof renderCustomEnvelopes === 'function') renderCustomEnvelopes();
+        } catch (e) {}
+        applyingRemoteEnvs = false;
+      }, (err) => {
+        console.warn('Firestore envelopes listener:', err);
+      });
+
+      // Live sync for profile settings (avatar, background, admin PW)
+      onSnapshot(doc(db, 'bby_settings', 'main'), (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data() || {};
+        try {
+          if (data.bg) {
+            localStorage.setItem(BG_SETTING_KEY, JSON.stringify(data.bg));
+            if (typeof applyBackground === 'function') applyBackground(data.bg);
+          }
+          if (typeof data.avatar === 'string') {
+            if (data.avatar) {
+              localStorage.setItem(AVATAR_SETTING_KEY, data.avatar);
+            } else {
+              localStorage.removeItem(AVATAR_SETTING_KEY);
+            }
+            if (typeof applyAvatar === 'function') applyAvatar();
+          }
+          if (typeof data.adminPw === 'string' && data.adminPw.trim()) {
+            localStorage.setItem(ADMIN_PW_KEY, data.adminPw.trim());
+          }
+        } catch (e) {}
+      }, (err) => {
+        console.warn('Firestore settings listener:', err);
+      });
+    }
+  </script>
+
+</body>
+</html>
